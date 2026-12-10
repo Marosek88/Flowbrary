@@ -15,8 +15,10 @@ ios/
 android/
 *.tsbuildinfo
 
-# Astro
-apps/portfolio/.astro/
+# Next.js (portfolio)
+.next/
+out/
+next-env.d.ts
 
 # CDK
 cdk.out/

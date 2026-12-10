@@ -10,7 +10,7 @@ earlier premise until the rewrite lands; see `devlog/daily/2026-12-16.md` for th
 | Part | Path | Tech |
 |---|---|---|
 | App | `apps/app` | Expo + React Native (web, iOS, Android) |
-| Portfolio site | `apps/portfolio` | Astro |
+| Portfolio site | `apps/portfolio` | Next.js (static export), Tailwind CSS, Motion |
 | Infrastructure | `infra/` (planned) | AWS CDK, Lambda, API Gateway, Bedrock |
 | Build log | `devlog/daily/` | Markdown, published on the portfolio |
 | Decisions | `docs/decisions/` | ADRs |

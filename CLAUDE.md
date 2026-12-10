@@ -25,7 +25,7 @@ confidence-scored identification, barcode fallback) before starting new feature 
 | Area | Choice |
 |---|---|
 | App | Expo SDK 58 + Expo Router (React Native 0.88, React 19, TypeScript), web via react-native-web |
-| Portfolio | Astro 7, static output, content collections read `devlog/daily/*.md` |
+| Portfolio | Next.js 16 (App Router, static export), Tailwind CSS 4, Motion; reads `devlog/daily/*.md` at build time |
 | Backend (planned) | AWS serverless: API Gateway + Lambda, infra as code with AWS CDK (TypeScript) in `infra/` |
 | AI (planned) | Amazon Bedrock |
 | Repo | npm workspaces monorepo, GitHub `Marosek88/Flowbrary` |
@@ -35,7 +35,7 @@ confidence-scored identification, barcode fallback) before starting new feature 
 
 ```
 apps/app/          Expo app (routes in src/app/) - read apps/app/AGENTS.md before touching Expo APIs
-apps/portfolio/    Astro site
+apps/portfolio/    Next.js site - read apps/portfolio/AGENTS.md before touching Next.js APIs
 infra/             AWS CDK (not yet scaffolded)
 devlog/raw/        auto-captured prompts/responses, one JSONL per day (gitignored)
 devlog/daily/      condensed daily entries, published on the portfolio
@@ -45,6 +45,8 @@ docs/decisions/    ADRs, numbered: 0001-short-title.md
 
 ## Working rules
 
+- **Next.js changes fast too.** In `apps/portfolio`, read the docs in `node_modules/next/dist/docs/` before
+  using a Next.js API; the site is a static export, so no server-only features.
 - **Expo changes every SDK.** Do not trust memory for Expo/RN APIs: follow `apps/app/AGENTS.md`, use
   `npx expo install <pkg>` (never plain `npm install`) inside `apps/app`.
 - **Jira first.** Each piece of work has a `FLO-<n>` ticket. Branch `FLO-<n>-short-slug`, and put the key at the
@@ -70,14 +72,14 @@ npm install                 # all workspaces
 npm run app                 # Expo dev server (press w / i / a)
 npm run app:web             # app in the browser
 npm run portfolio           # portfolio dev server
-npm run build:portfolio     # static build to apps/portfolio/dist
-npm run check               # typecheck app + portfolio
+npm run build:portfolio     # static build to apps/portfolio/out
+npm run check               # typecheck app, typecheck + lint portfolio
 ```
 
 ## Status
 
-Skeleton only (2026-12-10): default Expo template, minimal Astro site with Home / Build log pages, logging hooks,
-`/devlog` skill. Nothing deployed. Renamed to Flowbrary (2026-12-16); product premise pivoted to a personal-library
-app, code not yet rewritten for it. Next: settle the shelf-scanning MVP decisions in `devlog/daily/2026-12-16.md`
-(location model, confidence thresholds) before touching `apps/app`, then see
+Skeleton only (2026-12-10): default Expo template, minimal Next.js site (ported from Astro, ADR 0002) with Home /
+Build log pages, logging hooks, `/devlog` skill. Nothing deployed. Renamed to Flowbrary (2026-12-16); product premise
+pivoted to a personal-library app, code not yet rewritten for it. Next: settle the shelf-scanning MVP decisions in
+`devlog/daily/2026-12-16.md` (location model, confidence thresholds) before touching `apps/app`, then see
 `docs/decisions/0001-monorepo-and-stack.md` "Open questions".
