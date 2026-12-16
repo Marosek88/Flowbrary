@@ -1,18 +1,24 @@
-# CLAUDE.md - My Synth Bud
+# CLAUDE.md - Flowbrary
 
 > Auto-loaded by Claude Code. Keep it short and current; history goes in the devlog, decisions in ADRs.
 
 ## What this is
 
-**My Synth Bud** is a portfolio project with two deliverables:
+**Flowbrary** is a portfolio project with two deliverables:
 
-1. **The app** (`apps/app`) - an AI assistant that (a) takes and organizes notes and (b) helps organize physical
-   items at home, using image analysis to work out what goes where. One codebase for **web, iOS and Android**.
+1. **The app** (`apps/app`) - an AI librarian for a personal book collection: catalog books from photos, track
+   where each one physically is (room > shelf > box), track lending, keep a wish list with notes, and save quotes
+   by page. One codebase for **web, iOS and Android**.
 2. **The portfolio site** (`apps/portfolio`) - premise, architecture/implementation details, the public build log,
    and links (live app, GitHub, LinkedIn).
 
 The project is shown off two ways at once: as a working product, and as a transparent record of how it was built.
 That makes the build log a deliverable, not an afterthought.
+
+**Pivot note (2026-12-16):** the premise above replaces an earlier notes/home-item organizer concept. The code
+in this repo still reflects the earlier premise - nothing below in Stack/Layout/Commands has been rewritten for
+books yet. See `devlog/daily/2026-12-16.md` for the new MVP shape (shelf photo capture, spine segmentation,
+confidence-scored identification, barcode fallback) before starting new feature work.
 
 ## Stack (see `docs/decisions/` for the why)
 
@@ -22,8 +28,8 @@ That makes the build log a deliverable, not an afterthought.
 | Portfolio | Astro 7, static output, content collections read `devlog/daily/*.md` |
 | Backend (planned) | AWS serverless: API Gateway + Lambda, infra as code with AWS CDK (TypeScript) in `infra/` |
 | AI (planned) | Amazon Bedrock |
-| Repo | npm workspaces monorepo, GitHub `Marosek88/my-synth-bud` |
-| Tracking | Jira project `MSB`, Confluence space `MSB` (site sweettownstudios.atlassian.net) |
+| Repo | npm workspaces monorepo, GitHub `Marosek88/Flowbrary` |
+| Tracking | Jira project `FLO`, Confluence space `FLO` (site sweettownstudios.atlassian.net) |
 
 ## Layout
 
@@ -41,8 +47,8 @@ docs/decisions/    ADRs, numbered: 0001-short-title.md
 
 - **Expo changes every SDK.** Do not trust memory for Expo/RN APIs: follow `apps/app/AGENTS.md`, use
   `npx expo install <pkg>` (never plain `npm install`) inside `apps/app`.
-- **Jira first.** Each piece of work has an `MSB-<n>` ticket. Branch `MSB-<n>-short-slug`, and put the key at the
-  start of each commit subject: `MSB-12: add notes list screen`.
+- **Jira first.** Each piece of work has a `FLO-<n>` ticket. Branch `FLO-<n>-short-slug`, and put the key at the
+  start of each commit subject: `FLO-12: add notes list screen`.
 - **Decisions get an ADR.** Any choice a reviewer might ask "why?" about (a library, a service, a trade-off) gets
   a short file in `docs/decisions/` using `docs/decisions/0000-template.md`. Then mirror the one-line outcome on the
   Confluence page **Architecture & Decisions** (id `5767169`).
@@ -71,4 +77,7 @@ npm run check               # typecheck app + portfolio
 ## Status
 
 Skeleton only (2026-12-10): default Expo template, minimal Astro site with Home / Build log pages, logging hooks,
-`/devlog` skill. Nothing deployed. Next: see `docs/decisions/0001-monorepo-and-stack.md` "Open questions".
+`/devlog` skill. Nothing deployed. Renamed to Flowbrary (2026-12-16); product premise pivoted to a personal-library
+app, code not yet rewritten for it. Next: settle the shelf-scanning MVP decisions in `devlog/daily/2026-12-16.md`
+(location model, confidence thresholds) before touching `apps/app`, then see
+`docs/decisions/0001-monorepo-and-stack.md` "Open questions".

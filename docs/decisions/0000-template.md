@@ -2,7 +2,7 @@
 
 - **Date:** YYYY-MM-DD
 - **Status:** proposed | accepted | superseded by NNNN
-- **Jira:** MSB-<n>
+- **Jira:** FLO-<n>
 
 ## Context
 What forces the decision. Constraints, requirements, what hurts today.

@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "My Synth Bud",
-    "slug": "my-synth-bud",
+    "name": "Flowbrary",
+    "slug": "flowbrary",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mysynthbud",
+    "scheme": "flowbrary",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.sweettownstudios.mysynthbud"
+      "bundleIdentifier": "com.sweettownstudios.flowbrary"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.sweettownstudios.mysynthbud"
+      "package": "com.sweettownstudios.flowbrary"
     },
     "web": {
       "output": "static",

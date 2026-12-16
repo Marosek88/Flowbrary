@@ -1,7 +1,11 @@
-# My Synth Bud
+# Flowbrary
 
-An AI assistant that organizes your notes and helps you find a place for the things in your home, using image
-analysis. Runs on web, iOS and Android. Built in the open: every working day is logged.
+An AI librarian for your home book collection: catalog books from photos, track where each one physically is,
+track lending, keep a wish list, and save quotes by page. Runs on web, iOS and Android. Built in the open: every
+working day is logged.
+
+Pivoting (Dec 2026) from an earlier notes/home-item organizer concept - the code below still reflects that
+earlier premise until the rewrite lands; see `devlog/daily/2026-12-16.md` for the new direction.
 
 | Part | Path | Tech |
 |---|---|---|

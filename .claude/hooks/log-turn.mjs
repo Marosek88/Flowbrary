@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Raw build-log recorder for My Synth Bud.
+// Raw build-log recorder for Flowbrary.
 //
 // Wired in .claude/settings.json to two hook events:
 //   UserPromptSubmit -> records the prompt

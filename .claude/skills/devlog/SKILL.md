@@ -16,7 +16,7 @@ on its Build Log page.
    If it does not exist, say so and stop.
 2. Gather supporting facts for the same date:
    - `git log --since="<date> 00:00" --until="<date> 23:59" --pretty="%h %s"` (commits, with short hashes)
-   - Jira keys (`MSB-<n>`) mentioned in prompts, responses, branch names or commits
+   - Jira keys (`FLO-<n>`) mentioned in prompts, responses, branch names or commits
    - `docs/decisions/` files added or changed that day
 3. Write `devlog/daily/<date>.md`. If it already exists, merge into it - never drop what was there.
    Use exactly this frontmatter (the portfolio's content schema validates it):
@@ -27,7 +27,7 @@ on its Build Log page.
    title: Short headline of the day's main outcome
    summary: One or two sentences a recruiter could read in ten seconds.
    tags: [expo, aws, bedrock]
-   jira: [MSB-3, MSB-4]
+   jira: [FLO-3, FLO-4]
    commits: [abc1234, def5678]
    hoursActive: 3.5
    ---
@@ -48,5 +48,5 @@ on its Build Log page.
    - Paraphrase prompts; quote one only when the wording itself matters.
    - No em dashes - use " - ".
 5. Show the user the entry and ask whether to also add it as a child page of the Confluence
-   **Build Log** page (space `MSB`, page id `5734401`). Only publish after they say yes.
+   **Build Log** page (space `FLO`, page id `5734401`). Only publish after they say yes.
 6. Do not commit on your own; tell the user the file is ready to commit.
