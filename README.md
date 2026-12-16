@@ -20,12 +20,13 @@ earlier premise until the rewrite lands; see `devlog/daily/2026-12-16.md` for th
 ```bash
 npm install
 npm run app          # Expo dev server
-npm run portfolio    # portfolio at http://localhost:4321
+npm run portfolio    # portfolio at http://localhost:3000
 ```
 
 Requires Node 22+.
 
 ## How the build log works
 
-Claude Code hooks (`.claude/settings.json`) record every prompt and reply into `devlog/raw/` (kept local). The
-`/devlog` skill condenses a day into `devlog/daily/YYYY-MM-DD.md`, which the portfolio publishes.
+At the end of a day, the `/devlog` skill collects what changed in GitHub, Jira and Confluence, plus any notes made in
+Confluence, and writes it up in `devlog/daily/YYYY-MM-DD.md`, which the portfolio publishes. It works the same
+whichever device the work was done on.

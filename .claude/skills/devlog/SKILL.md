@@ -1,25 +1,51 @@
 ---
 name: devlog
-description: Condense the raw prompt/response log for a day into a published daily build-log entry. Use when the user says "devlog", "daily log", "write up today", "condense the logs", or at the end of a work day. Optional argument - a date (YYYY-MM-DD) or "yesterday"; defaults to today. Can also mirror the entry to the Confluence Build Log page.
+description: Work out what was done on the project in a day from GitHub, Jira and Confluence, and write it up as a published daily build-log entry. Use when the user says "devlog", "daily log", "what happened today", "write up today", or at the end of a work day. Also use when the user asks to note something for the log. Optional argument - a date (YYYY-MM-DD) or "yesterday"; defaults to today.
 ---
 
-# /devlog - condense raw logs into a daily entry
+# /devlog - turn a day's actions into a daily entry
 
-Raw turns are captured automatically by `.claude/hooks/log-turn.mjs` into `devlog/raw/YYYY-MM-DD.jsonl`
-(one JSON object per line: `{ts, session, kind: "prompt"|"response", text, tools?, files?}`).
-This skill turns one day of that into `devlog/daily/YYYY-MM-DD.md`, which the portfolio site publishes
-on its Build Log page.
+The log is built from **actions**, not conversations: what changed in GitHub, Jira and Confluence. Those three record
+every change with a time, whichever device or app it was made from (Claude app, VS Code, phone), so nothing has to be
+captured while working. Do not use `devlog/raw/`: it only covers sessions on one computer.
 
-## Steps
+What the actions cannot show (a decision made by talking, why something was dropped) goes in a note on the day's
+Confluence page.
 
-1. Resolve the date (argument, "yesterday", or today in local time). Read `devlog/raw/<date>.jsonl`.
-   If it does not exist, say so and stop.
-2. Gather supporting facts for the same date:
-   - `git log --since="<date> 00:00" --until="<date> 23:59" --pretty="%h %s"` (commits, with short hashes)
-   - Jira keys (`FLO-<n>`) mentioned in prompts, responses, branch names or commits
-   - `docs/decisions/` files added or changed that day
-3. Write `devlog/daily/<date>.md`. If it already exists, merge into it - never drop what was there.
-   Use exactly this frontmatter (the portfolio's content schema validates it):
+| Source | Where |
+|---|---|
+| GitHub | `Marosek88/Flowbrary` |
+| Jira | project `FLO`, site `sweettownstudios.atlassian.net` (keys before 2026-12-16 were `MSB-<n>`, same numbers) |
+| Confluence | space `FLO`. Day pages are children of **Build Log** (page id `5734401`), titled `YYYY-MM-DD` |
+
+## Adding a note during the day
+
+When the user asks to note something for the log, add one line with the time under a **Notes** heading on that day's
+Confluence page. Create the page if it does not exist. Read the page first and keep everything already on it. The
+request is the approval for that one note.
+
+## Writing up a day
+
+1. Resolve the date: the argument, "yesterday", or today, in the user's local time. Convert to UTC where a source
+   needs it.
+2. Collect that day's actions. If a source cannot be reached, carry on with the others and say which one is missing.
+   Never present a partial list as complete.
+   - **GitHub:** run `git fetch origin`, then
+     `git log --remotes=origin --no-merges --since="<date> 00:00" --until="<date> 23:59:59" --format="%h %cI %s"`.
+     Include branches that are not merged yet. Also list pull requests opened, updated or merged that day
+     (`gh pr list --state all --search "updated:>=<date>"`, or the GitHub tools if `gh` is not available), and ADRs
+     added or changed in `docs/decisions/`. Mention local commits that are not pushed: other devices cannot see them.
+   - **Jira:** search `project = FLO AND updated >= "<date>"`. This also finds issues changed after that day, so check
+     when each change was made: the created date, the issue's change history (`listJiraIssueChangelogs`) and its
+     comments.
+   - **Confluence:** search `space = "FLO" AND lastmodified >= "<date>"`, then read each page's version history
+     (`listConfluenceContentVersions`) for the edits made that day and their messages. Read the day page's notes.
+   - Leave out the log's own changes (the day page, `devlog/daily/`).
+3. Show the user one short list in time order: time, where, what changed, link. Group changes that belong together.
+   Ask what to leave out and whether anything is missing. The list is the facts; the user decides what the day was
+   about.
+4. Write `devlog/daily/<date>.md`. If it already exists, merge into it. Correct anything the actions show is out of
+   date, but do not drop anything else. Use exactly this frontmatter (the portfolio's content schema validates it):
 
    ```markdown
    ---
@@ -29,24 +55,23 @@ on its Build Log page.
    tags: [expo, aws, bedrock]
    jira: [FLO-3, FLO-4]
    commits: [abc1234, def5678]
-   hoursActive: 3.5
    ---
    ```
 
-   `hoursActive` = sum of the spans between consecutive raw entries, ignoring gaps over 30 minutes, rounded to 0.5.
+   `hoursActive` (a number) is optional. Set it only if the user gives it: the time between actions is not time worked.
 
    Body sections, in this order, skipping any that would be empty:
    - **What got built** - outcomes, not activity. Link commits and Jira keys.
    - **Decisions & trade-offs** - what was chosen, what was rejected, why. Link the ADR if one exists.
    - **Problems hit** - bugs, dead ends, surprises, and how each was resolved (or that it is still open).
-   - **Working with Claude** - one or two honest notes on how the AI collaboration went that day:
-     what it was good at, where it needed correcting. This is part of the portfolio story; keep it factual.
+   - **Working with Claude** - only from the day's notes or what the user says. Do not guess it from the actions.
    - **Next** - the concrete next step.
-4. Writing rules:
+5. Writing rules:
    - Written for the public portfolio audience (recruiters, engineers). Plain, specific, no hype.
-   - Never quote secrets, tokens, account ids, emails or personal details, even if they slipped into the raw log.
-   - Paraphrase prompts; quote one only when the wording itself matters.
+   - Only state what an action, a note or the user supports. If the reason for a change is not recorded, ask or leave
+     it out.
+   - Never include secrets, tokens, account ids, emails or personal details.
    - No em dashes - use " - ".
-5. Show the user the entry and ask whether to also add it as a child page of the Confluence
-   **Build Log** page (space `FLO`, page id `5734401`). Only publish after they say yes.
-6. Do not commit on your own; tell the user the file is ready to commit.
+6. Show the user the entry and ask whether to also put it on the day's Confluence page, above the notes. Only publish
+   after they say yes.
+7. Do not commit on your own; tell the user the file is ready to commit.
