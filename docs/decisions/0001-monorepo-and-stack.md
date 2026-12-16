@@ -1,7 +1,7 @@
 # 0001 - Monorepo with Expo for the app and Astro for the portfolio
 
 - **Date:** 2026-12-10
-- **Status:** accepted
+- **Status:** accepted; portfolio part superseded by 0002 (Next.js)
 - **Jira:** -
 
 ## Context
@@ -13,7 +13,7 @@ backend is planned as AWS serverless with Amazon Bedrock.
 - **One repo, npm workspaces** (`apps/app`, `apps/portfolio`, later `infra/` and shared `packages/`).
 - **App: Expo (SDK 58) with Expo Router.** React Native for iOS/Android, react-native-web for the browser, file-based
   routing shared across all three. Web export is `static` so it can be hosted on S3 + CloudFront like the portfolio.
-- **Portfolio: Astro, static output.** Content-first, ships almost no JavaScript, and its content collections read
+- **Portfolio: Astro, static output.** *(Superseded by 0002: Next.js with static export.)* Content-first, ships almost no JavaScript, and its content collections read
   the daily build-log Markdown straight from `devlog/daily/`, so the log is published by just committing it.
 - **Infra (planned): AWS CDK in TypeScript**, so the whole stack is one language.
 
