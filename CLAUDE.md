@@ -38,7 +38,7 @@ apps/app/          Expo app (routes in src/app/) - read apps/app/AGENTS.md befor
 apps/portfolio/    Next.js site - read apps/portfolio/AGENTS.md before touching Next.js APIs
 infra/             AWS CDK (not yet scaffolded)
 devlog/raw/        prompts and replies from sessions on this computer (gitignored, not used by /devlog)
-devlog/daily/      condensed daily entries, published on the portfolio
+devlog/daily/      daily summaries, published on the portfolio
 docs/decisions/    ADRs, numbered: 0001-short-title.md
 .claude/           hooks (logging) and skills (/devlog)
 ```
@@ -54,10 +54,10 @@ docs/decisions/    ADRs, numbered: 0001-short-title.md
 - **Decisions get an ADR.** Any choice a reviewer might ask "why?" about (a library, a service, a trade-off) gets
   a short file in `docs/decisions/` using `docs/decisions/0000-template.md`. Then mirror the one-line outcome on the
   Confluence page **Architecture & Decisions** (id `5767169`).
-- **The log is built from actions.** At the end of a work day, **`/devlog`** collects what changed in GitHub, Jira and
-  Confluence, from any device, and writes `devlog/daily/YYYY-MM-DD.md`. So leave a trace there: push work, keep the
-  ticket up to date, and say why in the commit, PR, ADR or Jira comment. Anything else worth keeping goes in a note on
-  the day's page under **Build Log** in Confluence (id `5734401`). If a day has actions but no daily entry, mention it.
+- **Log every action as it happens.** Right after any change to a `FLO` Jira ticket, any Confluence edit in the space
+  (except the log itself) and any merge or push to `main`, add a comment to today's page under **Build Log** in
+  Confluence (id `5734401`). Do it without asking. How: `.claude/skills/devlog/SKILL.md`.
+- **Summaries come later.** **`/devlog`** summarizes every earlier day that has a log and no summary. Never today.
 - **Secrets never enter the repo or the logs.** Config via env vars / AWS SSM; `.env*` is gitignored. Do not paste
   keys into prompts - the hook redacts common formats but is a safety net, not a guarantee.
 - **Done means verified.** Typecheck + lint before calling app work done (`npm run check`). Say plainly what was

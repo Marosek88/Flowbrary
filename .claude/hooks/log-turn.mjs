@@ -6,8 +6,8 @@
 //   Stop             -> records Claude's final reply for the turn, plus tools used, files changed and commits made
 //
 // Output: devlog/raw/YYYY-MM-DD.jsonl (one JSON object per line, local date).
-// A local record of sessions on this computer only. The /devlog skill does not read it: it builds the daily entry from
-// GitHub, Jira and Confluence, which cover every device.
+// A local record of sessions on this computer only. The build log does not use it: that lives in Confluence, where every
+// device can add to it (see .claude/skills/devlog/SKILL.md).
 //
 // Rules: no dependencies, never blocks Claude (always exits 0), redacts obvious secrets before writing.
 

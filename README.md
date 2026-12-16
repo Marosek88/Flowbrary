@@ -27,6 +27,6 @@ Requires Node 22+.
 
 ## How the build log works
 
-At the end of a day, the `/devlog` skill collects what changed in GitHub, Jira and Confluence, plus any notes made in
-Confluence, and writes it up in `devlog/daily/YYYY-MM-DD.md`, which the portfolio publishes. It works the same
-whichever device the work was done on.
+Each Jira edit, Confluence edit and merge to main is logged as it happens, from any device, on a Confluence page for that
+day. The `/devlog` skill later summarizes the days that are over into `devlog/daily/YYYY-MM-DD.md`, which the portfolio
+publishes.
