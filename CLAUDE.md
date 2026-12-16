@@ -37,7 +37,7 @@ confidence-scored identification, barcode fallback) before starting new feature 
 apps/app/          Expo app (routes in src/app/) - read apps/app/AGENTS.md before touching Expo APIs
 apps/portfolio/    Next.js site - read apps/portfolio/AGENTS.md before touching Next.js APIs
 infra/             AWS CDK (not yet scaffolded)
-devlog/raw/        auto-captured prompts/responses, one JSONL per day (gitignored)
+devlog/raw/        prompts and replies from sessions on this computer (gitignored, not used by /devlog)
 devlog/daily/      condensed daily entries, published on the portfolio
 docs/decisions/    ADRs, numbered: 0001-short-title.md
 .claude/           hooks (logging) and skills (/devlog)
@@ -54,9 +54,10 @@ docs/decisions/    ADRs, numbered: 0001-short-title.md
 - **Decisions get an ADR.** Any choice a reviewer might ask "why?" about (a library, a service, a trade-off) gets
   a short file in `docs/decisions/` using `docs/decisions/0000-template.md`. Then mirror the one-line outcome on the
   Confluence page **Architecture & Decisions** (id `5767169`).
-- **Logging is automatic; condensing is not.** Hooks record every prompt and final reply to `devlog/raw/`.
-  At the end of a work day, run **`/devlog`** to write `devlog/daily/YYYY-MM-DD.md`. If you notice a day with raw
-  logs but no daily entry, mention it.
+- **The log is built from actions.** At the end of a work day, **`/devlog`** collects what changed in GitHub, Jira and
+  Confluence, from any device, and writes `devlog/daily/YYYY-MM-DD.md`. So leave a trace there: push work, keep the
+  ticket up to date, and say why in the commit, PR, ADR or Jira comment. Anything else worth keeping goes in a note on
+  the day's page under **Build Log** in Confluence (id `5734401`). If a day has actions but no daily entry, mention it.
 - **Secrets never enter the repo or the logs.** Config via env vars / AWS SSM; `.env*` is gitignored. Do not paste
   keys into prompts - the hook redacts common formats but is a safety net, not a guarantee.
 - **Done means verified.** Typecheck + lint before calling app work done (`npm run check`). Say plainly what was
