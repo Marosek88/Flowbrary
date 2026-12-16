@@ -33,7 +33,7 @@ function onMain() {
 function withoutText(command) {
   return command
     .replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\n|$)/g, "$3")
-    .replace(/'[^']*\s[^']*'|"(?:[^"\\]|\\.)*\s(?:[^"\\]|\\.)*"/g, "TEXT");
+    .replace(/'[^']*'|"(?:[^"\\]|\\.)*"/g, (quoted) => (/\s/.test(quoted) ? "TEXT" : quoted.slice(1, -1)));
 }
 
 /** Returns "log" for a log entry, a short description for an action that must be logged, otherwise null. */
