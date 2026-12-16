@@ -20,7 +20,15 @@ export default async function Home() {
       <section id="premise" className="mt-12">
         <Reveal>
           <h2 className="text-2xl font-semibold">Premise</h2>
-          <p className="mt-2">TODO: the problem, who it is for, and what the two assistants (notes, home items) do.</p>
+          <p className="mt-2">
+            Flowbrary is for people with more books at home than they can keep track of: what they own, which shelf or
+            box it is in, and who borrowed it.
+          </p>
+          <p className="mt-2">
+            The plan is to photograph a shelf and let the app work out which books are on it, with a barcode scan for
+            the ones it cannot identify. It will also track lending, keep a wish list with notes, and save quotes by
+            page. The app is at an early stage, and the build log shows what exists so far.
+          </p>
         </Reveal>
       </section>
 
@@ -29,8 +37,8 @@ export default async function Home() {
           <h2 className="text-2xl font-semibold">Implementation</h2>
           <ul className="mt-2 list-disc space-y-1 pl-6">
             <li><strong>Client:</strong> Expo + React Native - one TypeScript codebase for web, iOS and Android.</li>
-            <li><strong>Backend:</strong> AWS serverless (API Gateway, Lambda), infrastructure as code with CDK.</li>
-            <li><strong>AI:</strong> Amazon Bedrock for note organization and image analysis.</li>
+            <li><strong>Backend:</strong> AWS serverless (API Gateway, Lambda; planned), infrastructure as code with CDK.</li>
+            <li><strong>AI:</strong> Amazon Bedrock (planned) for identifying books from shelf photos.</li>
             <li><strong>Process:</strong> Jira-tracked work, ADRs for decisions, and an AI-assisted build logged daily.</li>
           </ul>
           <p className="mt-2">TODO: architecture diagram and deployment pipeline.</p>
