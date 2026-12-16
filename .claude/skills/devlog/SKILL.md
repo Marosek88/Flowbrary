@@ -19,19 +19,16 @@ Dates and times are always **Europe/Warsaw**. Cloud sessions run on UTC, so use 
 
 ## Log an action
 
-Log these right after they succeed, without asking:
-
-- **Jira:** any change to a `FLO` ticket - created, edited, commented on, moved
-- **Confluence:** any page created or edited in the space, except Build Log and the pages under it
-- **GitHub:** any merge or push to `main`
-- **Note:** anything the user asks to note
+What to log, and the wording for each action, is in the table under "Log every action" in `CLAUDE.md`. Log each one right
+after it succeeds, without asking:
 
 1. Find today's page: list the children of Build Log (`getConfluenceContentDescendants`, depth 1, limit 250). Do this
    once per conversation, then reuse the page id until the date changes.
 2. If there is none, create a page titled with today's date under Build Log, with the body "Raw log for this day. Each
    action is a comment below, oldest first. The rules are on the Build Log page." If that fails because the title
    exists, another device just made it: list the children again.
-3. Add a footer comment (`createConfluenceComment`, markdown). Never edit the page body: comments need no reading first
+3. Add a footer comment in markdown (`createConfluenceComment` through `executeWrite`, or
+   `createConfluenceFooterComment` on older connectors). Never edit the page body: comments need no reading first
    and devices cannot overwrite each other. Actions finished together can share one comment, one line each, to save
    calls.
 
