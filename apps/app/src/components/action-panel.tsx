@@ -7,17 +7,16 @@ import NotebookPen from 'lucide-react-native/icons/notebook-pen';
 import Send from 'lucide-react-native/icons/send';
 import Sparkles from 'lucide-react-native/icons/sparkles';
 import X from 'lucide-react-native/icons/x';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
+  BackHandler,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GradientFill } from './gradient-fill';
 import { ThemedText } from './themed-text';
@@ -43,12 +42,14 @@ type ActionPanelProps = {
   onClose: () => void;
 };
 
-// Opened by the magic button, over whatever page you are on: one box for anything, plus the
+// Opened by the magic button, over whatever page you are on but not the tab bar, so the bar stays
+// usable and the magic button closes it again. It doesn't focus the text box: you may want the
+// camera, the mic or an example instead, and on a phone the keyboard would cover them.
+// one box for anything, plus the
 // camera. If a room or container is open, what you add is attached to it unless you detach it.
 // Answers are simulated (src/lib/simulated-actions.ts); camera and voice are not built.
 export function ActionPanel({ onClose }: ActionPanelProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const { addNote, removeNote } = useNotes();
   const openPlace = useOpenPlace();
   const [detached, setDetached] = useState(false);
@@ -57,6 +58,20 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
   const [focused, setFocused] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [unavailable, setUnavailable] = useState<'camera' | 'voice' | null>(null);
+
+  // What the system's Modal did for us: Escape on web and the back button on Android close it.
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+      document.addEventListener('keydown', onKey);
+      return () => document.removeEventListener('keydown', onKey);
+    }
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose();
+      return true;
+    });
+    return () => back.remove();
+  }, [onClose]);
 
   const canSend = text.trim().length > 0;
 
@@ -85,7 +100,7 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
   };
 
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <View style={styles.layer}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}>
@@ -95,7 +110,7 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
           onPress={onClose}
           style={styles.backdrop}
         />
-        <ThemedView style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.three }]}>
+        <ThemedView style={styles.sheet}>
           <View style={[styles.handle, { backgroundColor: theme.border }]} />
 
           <View style={styles.header}>
@@ -132,7 +147,6 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
             type="card"
             style={[styles.inputBox, focused && { borderColor: Brand.magicEnd }]}>
             <TextInput
-              autoFocus
               multiline
               value={text}
               onChangeText={setText}
@@ -251,7 +265,7 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
           </ThemedText>
         </ThemedView>
       </KeyboardAvoidingView>
-    </Modal>
+    </View>
   );
 }
 
@@ -276,6 +290,9 @@ function ToolButton({ label, onPress, children }: ToolButtonProps) {
 }
 
 const styles = StyleSheet.create({
+  layer: {
+    ...StyleSheet.absoluteFill,
+  },
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -292,6 +309,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     padding: Spacing.four,
     paddingTop: Spacing.two,
+    // Clears the magic button, which rises out of the bar into the bottom of the sheet.
+    paddingBottom: Spacing.three + 30,
     gap: Spacing.three,
   },
   handle: {
