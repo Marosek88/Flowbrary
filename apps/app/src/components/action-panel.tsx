@@ -17,6 +17,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { GradientFill } from './gradient-fill';
 import { ThemedText } from './themed-text';
@@ -39,8 +47,16 @@ const examples = [
 type Outcome = ActionResult & { noteId?: string };
 
 type ActionPanelProps = {
+  /** False while it slides away; it is unmounted once that ends. */
+  open: boolean;
   onClose: () => void;
+  /** Called when the closing animation has finished. */
+  onClosed: () => void;
 };
+
+// Opening eases out (fast, then settling), closing eases in (gently, then away), a bit quicker.
+const openTiming = { duration: 320, easing: Easing.out(Easing.cubic) };
+const closeTiming = { duration: 240, easing: Easing.in(Easing.cubic) };
 
 // Opened by the magic button, over whatever page you are on but not the tab bar, so the bar stays
 // usable and the magic button closes it again. It doesn't focus the text box: you may want the
@@ -48,7 +64,7 @@ type ActionPanelProps = {
 // one box for anything, plus the
 // camera. If a room or container is open, what you add is attached to it unless you detach it.
 // Answers are simulated (src/lib/simulated-actions.ts); camera and voice are not built.
-export function ActionPanel({ onClose }: ActionPanelProps) {
+export function ActionPanel({ open, onClose, onClosed }: ActionPanelProps) {
   const theme = useTheme();
   const { addNote, removeNote } = useNotes();
   const openPlace = useOpenPlace();
@@ -59,8 +75,34 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [unavailable, setUnavailable] = useState<'camera' | 'voice' | null>(null);
 
+  // 0 = hidden below the bar with the page bright, 1 = in place with the page dimmed. One value
+  // drives both so the slide and the dim always move together, and reversing mid-way is smooth.
+  const progress = useSharedValue(0);
+  // Until the sheet is measured, push it far enough down to be hidden behind the bar.
+  const sheetHeight = useSharedValue(1000);
+
+  useEffect(() => {
+    progress.set(
+      open
+        ? withTiming(1, openTiming)
+        : withTiming(0, closeTiming, (finished) => {
+            if (finished) scheduleOnRN(onClosed);
+          }),
+    );
+  }, [open, onClosed, progress]);
+
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(progress.get(), [0, 1], [sheetHeight.get(), 0]),
+      },
+    ],
+  }));
+
   // What the system's Modal did for us: Escape on web and the back button on Android close it.
   useEffect(() => {
+    if (!open) return;
     if (Platform.OS === 'web') {
       const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
       document.addEventListener('keydown', onKey);
@@ -71,7 +113,7 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
       return true;
     });
     return () => back.remove();
-  }, [onClose]);
+  }, [open, onClose]);
 
   const canSend = text.trim().length > 0;
 
@@ -100,170 +142,186 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
   };
 
   return (
-    <View style={styles.layer}>
+    // While it closes, taps go through to the page.
+    <View style={styles.layer} pointerEvents={open ? 'auto' : 'none'}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close panel"
-          onPress={onClose}
-          style={styles.backdrop}
-        />
-        <ThemedView style={styles.sheet}>
-          <View style={[styles.handle, { backgroundColor: theme.border }]} />
+        <Animated.View style={[styles.backdrop, backdropStyle]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close panel"
+            onPress={onClose}
+            style={styles.fill}
+          />
+        </Animated.View>
+        <Animated.View
+          style={[styles.sheetFrame, sheetStyle]}
+          onLayout={(event) => {
+            sheetHeight.set(event.nativeEvent.layout.height);
+          }}>
+          <ThemedView style={styles.sheet}>
+            <View style={[styles.handle, { backgroundColor: theme.border }]} />
 
-          <View style={styles.header}>
-            <Sparkles size={26} color={Brand.magicStart} strokeWidth={1.75} />
-            <ThemedText accessibilityRole="header" style={styles.title}>
-              What would you like to do?
-            </ThemedText>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              hitSlop={Spacing.two}
-              onPress={onClose}>
-              <X size={22} color={theme.textSecondary} />
-            </Pressable>
-          </View>
-
-          {place && (
-            <View style={[styles.place, { backgroundColor: theme.tintSoft }]}>
-              <MapPin size={16} color={theme.tint} strokeWidth={2.25} />
-              <ThemedText type="smallBold" themeColor="tint" numberOfLines={1} style={styles.shrink}>
-                {place.name}
+            <View style={styles.header}>
+              <Sparkles size={26} color={Brand.magicStart} strokeWidth={1.75} />
+              <ThemedText accessibilityRole="header" style={styles.title}>
+                What would you like to do?
               </ThemedText>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Don't attach to ${place.name}`}
-                hitSlop={Spacing.three}
-                onPress={() => setDetached(true)}>
-                <X size={16} color={theme.tint} strokeWidth={2.25} />
+                accessibilityLabel="Close"
+                hitSlop={Spacing.two}
+                onPress={onClose}>
+                <X size={22} color={theme.textSecondary} />
               </Pressable>
             </View>
-          )}
 
-          <ThemedView
-            type="card"
-            style={[styles.inputBox, focused && { borderColor: Brand.magicEnd }]}>
-            <TextInput
-              multiline
-              value={text}
-              onChangeText={setText}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              accessibilityLabel="Your request"
-              placeholder={
-                place
-                  ? `Say something about ${place.name}...`
-                  : 'Add a note, save a quote, find a book...'
-              }
-              placeholderTextColor={theme.textSecondary}
-              style={[styles.input, { color: theme.text }]}
-            />
-            <View style={styles.tools}>
-              <View style={styles.toolGroup}>
-                <ToolButton label="Scan with camera" onPress={() => showUnavailable('camera')}>
-                  <Camera size={20} color={theme.text} strokeWidth={1.75} />
-                </ToolButton>
-                <ToolButton label="Talk" onPress={() => showUnavailable('voice')}>
-                  <Mic size={20} color={theme.text} strokeWidth={1.75} />
-                </ToolButton>
+            {place && (
+              <View style={[styles.place, { backgroundColor: theme.tintSoft }]}>
+                <MapPin size={16} color={theme.tint} strokeWidth={2.25} />
+                <ThemedText
+                  type="smallBold"
+                  themeColor="tint"
+                  numberOfLines={1}
+                  style={styles.shrink}>
+                  {place.name}
+                </ThemedText>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Don't attach to ${place.name}`}
+                  hitSlop={Spacing.three}
+                  onPress={() => setDetached(true)}>
+                  <X size={16} color={theme.tint} strokeWidth={2.25} />
+                </Pressable>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Send"
-                disabled={!canSend}
-                onPress={send}
-                style={({ pressed }) => [
-                  styles.send,
-                  !canSend && styles.sendDisabled,
-                  pressed && styles.pressed,
-                ]}>
-                <GradientFill id="send-button" radius={14} />
-                <View>
-                  <Send size={20} color="#ffffff" strokeWidth={2} />
+            )}
+
+            <ThemedView
+              type="card"
+              style={[styles.inputBox, focused && { borderColor: Brand.magicEnd }]}>
+              <TextInput
+                multiline
+                value={text}
+                onChangeText={setText}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                accessibilityLabel="Your request"
+                placeholder={
+                  place
+                    ? `Say something about ${place.name}...`
+                    : 'Add a note, save a quote, find a book...'
+                }
+                placeholderTextColor={theme.textSecondary}
+                style={[styles.input, { color: theme.text }]}
+              />
+              <View style={styles.tools}>
+                <View style={styles.toolGroup}>
+                  <ToolButton label="Scan with camera" onPress={() => showUnavailable('camera')}>
+                    <Camera size={20} color={theme.text} strokeWidth={1.75} />
+                  </ToolButton>
+                  <ToolButton label="Talk" onPress={() => showUnavailable('voice')}>
+                    <Mic size={20} color={theme.text} strokeWidth={1.75} />
+                  </ToolButton>
                 </View>
-              </Pressable>
-            </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Send"
+                  disabled={!canSend}
+                  onPress={send}
+                  style={({ pressed }) => [
+                    styles.send,
+                    !canSend && styles.sendDisabled,
+                    pressed && styles.pressed,
+                  ]}>
+                  <GradientFill id="send-button" radius={14} />
+                  <View>
+                    <Send size={20} color="#ffffff" strokeWidth={2} />
+                  </View>
+                </Pressable>
+              </View>
+            </ThemedView>
+
+            {unavailable && (
+              <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+                {unavailable === 'camera'
+                  ? 'Scanning a shelf or a barcode will start here. The camera is not built yet.'
+                  : 'Talking instead of typing will start here. Voice is not built yet.'}
+              </ThemedText>
+            )}
+
+            {!unavailable && (
+              <View style={styles.examples}>
+                <ThemedText type="smallBold" themeColor="textSecondary">
+                  Examples
+                </ThemedText>
+                <View style={styles.exampleList}>
+                  {(place ? placeExamples : examples).map((example) => (
+                    <Pressable
+                      key={example}
+                      accessibilityRole="button"
+                      onPress={() => setText(example)}
+                      style={({ pressed }) => [
+                        styles.example,
+                        { backgroundColor: Tones[1].background },
+                        pressed && styles.pressed,
+                      ]}>
+                      <Sparkles size={16} color={Tones[1].icon} strokeWidth={1.75} />
+                      <ThemedText type="small">{example}</ThemedText>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {outcome && (
+              <View
+                accessibilityLiveRegion="polite"
+                style={[styles.outcome, { backgroundColor: Tones[0].background }]}>
+                <View style={styles.outcomeTitle}>
+                  <CircleCheck size={22} color="#ffffff" fill={Tones[0].icon} strokeWidth={2} />
+                  <ThemedText style={styles.outcomeText}>{outcome.title}</ThemedText>
+                </View>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {outcome.detail}
+                </ThemedText>
+                {outcome.noteId && (
+                  <View style={styles.outcomeActions}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={openNotes}
+                      style={({ pressed }) => [
+                        styles.openNotes,
+                        {
+                          borderColor: theme.border,
+                          backgroundColor: theme.card,
+                        },
+                        pressed && styles.pressed,
+                      ]}>
+                      <NotebookPen size={18} color={theme.tint} strokeWidth={1.75} />
+                      <ThemedText type="smallBold" themeColor="tint">
+                        Open Notes
+                      </ThemedText>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      hitSlop={Spacing.two}
+                      onPress={undo}
+                      style={({ pressed }) => pressed && styles.pressed}>
+                      <ThemedText type="smallBold" themeColor="tint">
+                        Undo
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                )}
+              </View>
+            )}
+
+            <ThemedText themeColor="textSecondary" style={styles.footnote}>
+              Prototype: answers are simulated with sample books.
+            </ThemedText>
           </ThemedView>
-
-          {unavailable && (
-            <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
-              {unavailable === 'camera'
-                ? 'Scanning a shelf or a barcode will start here. The camera is not built yet.'
-                : 'Talking instead of typing will start here. Voice is not built yet.'}
-            </ThemedText>
-          )}
-
-          {!unavailable && (
-            <View style={styles.examples}>
-              <ThemedText type="smallBold" themeColor="textSecondary">
-                Examples
-              </ThemedText>
-              <View style={styles.exampleList}>
-                {(place ? placeExamples : examples).map((example) => (
-                  <Pressable
-                    key={example}
-                    accessibilityRole="button"
-                    onPress={() => setText(example)}
-                    style={({ pressed }) => [
-                      styles.example,
-                      { backgroundColor: Tones[1].background },
-                      pressed && styles.pressed,
-                    ]}>
-                    <Sparkles size={16} color={Tones[1].icon} strokeWidth={1.75} />
-                    <ThemedText type="small">{example}</ThemedText>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {outcome && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={[styles.outcome, { backgroundColor: Tones[0].background }]}>
-              <View style={styles.outcomeTitle}>
-                <CircleCheck size={22} color="#ffffff" fill={Tones[0].icon} strokeWidth={2} />
-                <ThemedText style={styles.outcomeText}>{outcome.title}</ThemedText>
-              </View>
-              <ThemedText type="small" themeColor="textSecondary">
-                {outcome.detail}
-              </ThemedText>
-              {outcome.noteId && (
-                <View style={styles.outcomeActions}>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={openNotes}
-                    style={({ pressed }) => [
-                      styles.openNotes,
-                      { borderColor: theme.border, backgroundColor: theme.card },
-                      pressed && styles.pressed,
-                    ]}>
-                    <NotebookPen size={18} color={theme.tint} strokeWidth={1.75} />
-                    <ThemedText type="smallBold" themeColor="tint">
-                      Open Notes
-                    </ThemedText>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    hitSlop={Spacing.two}
-                    onPress={undo}
-                    style={({ pressed }) => pressed && styles.pressed}>
-                    <ThemedText type="smallBold" themeColor="tint">
-                      Undo
-                    </ThemedText>
-                  </Pressable>
-                </View>
-              )}
-            </View>
-          )}
-
-          <ThemedText themeColor="textSecondary" style={styles.footnote}>
-            Prototype: answers are simulated with sample books.
-          </ThemedText>
-        </ThemedView>
+        </Animated.View>
       </KeyboardAvoidingView>
     </View>
   );
@@ -283,7 +341,11 @@ function ToolButton({ label, onPress, children }: ToolButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.tool, { borderColor: theme.border }, pressed && styles.pressed]}>
+      style={({ pressed }) => [
+        styles.tool,
+        { borderColor: theme.border },
+        pressed && styles.pressed,
+      ]}>
       {children}
     </Pressable>
   );
@@ -292,6 +354,16 @@ function ToolButton({ label, onPress, children }: ToolButtonProps) {
 const styles = StyleSheet.create({
   layer: {
     ...StyleSheet.absoluteFill,
+    // The page ends at the tab bar, so the sheet below this edge is hidden: it slides out from
+    // behind the bar.
+    overflow: 'hidden',
+  },
+  fill: {
+    flex: 1,
+  },
+  sheetFrame: {
+    width: '100%',
+    maxWidth: 560,
   },
   overlay: {
     flex: 1,
@@ -303,8 +375,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(11, 30, 60, 0.45)',
   },
   sheet: {
-    width: '100%',
-    maxWidth: 560,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: Spacing.four,

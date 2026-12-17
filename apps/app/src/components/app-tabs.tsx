@@ -23,6 +23,12 @@ export default function AppTabs() {
   // without an effect: it only shows while you are still where you opened it.
   const [panelPath, setPanelPath] = useState<string | null>(null);
   const panelOpen = panelPath === pathname;
+  // Stays true while the panel slides away after closing, so it can animate out.
+  const [panelMounted, setPanelMounted] = useState(false);
+  const openPanel = () => {
+    setPanelPath(pathname);
+    setPanelMounted(true);
+  };
   const closePanel = () => setPanelPath(null);
 
   return (
@@ -30,7 +36,13 @@ export default function AppTabs() {
       {/* The panel covers the page but not the bar, so the bar stays usable while it is open. */}
       <View style={styles.page}>
         <TabSlot style={styles.slot} />
-        {panelOpen && <ActionPanel onClose={closePanel} />}
+        {panelMounted && (
+          <ActionPanel
+            open={panelOpen}
+            onClose={closePanel}
+            onClosed={() => setPanelMounted(false)}
+          />
+        )}
       </View>
 
       <ThemedView
@@ -44,7 +56,7 @@ export default function AppTabs() {
           <View style={styles.item}>
             <MagicButton
               open={panelOpen}
-              onPress={() => (panelOpen ? closePanel() : setPanelPath(pathname))}
+              onPress={panelOpen ? closePanel : openPanel}
             />
           </View>
           <BarTab name="notes" />
