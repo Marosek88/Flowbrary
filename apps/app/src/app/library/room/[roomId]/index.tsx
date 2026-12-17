@@ -1,11 +1,15 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import DoorOpen from 'lucide-react-native/icons/door-open';
+import LibraryBig from 'lucide-react-native/icons/library-big';
 import { FlatList, StyleSheet } from 'react-native';
 
 import { AddEntityRow } from '@/components/add-entity-row';
 import { EntityRow } from '@/components/entity-row';
+import { HeaderTitle } from '@/components/header-title';
+import { PlaceNotes } from '@/components/place-notes';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLibrary } from '@/lib/library-store';
 
 export default function RoomScreen() {
@@ -17,7 +21,12 @@ export default function RoomScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ title: room?.name ?? 'Room' }} />
+      <Stack.Screen
+        options={{
+          title: room?.name ?? 'Room',
+          headerTitle: () => <HeaderTitle icon={DoorOpen} title={room?.name ?? 'Room'} />,
+        }}
+      />
       <FlatList
         data={containers}
         keyExtractor={(container) => container.id}
@@ -31,6 +40,7 @@ export default function RoomScreen() {
         }
         renderItem={({ item }) => (
           <EntityRow
+            icon={LibraryBig}
             title={item.name}
             subtitle="Tap to open"
             onPress={() => router.push(`/library/room/${roomId}/container/${item.id}`)}
@@ -43,6 +53,7 @@ export default function RoomScreen() {
               addLabel="Add container"
               onAdd={(name) => addContainer(roomId, name)}
             />
+            <PlaceNotes placeId={roomId} />
           </ThemedView>
         }
       />
@@ -55,6 +66,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
     padding: Spacing.three,
   },
   separator: {

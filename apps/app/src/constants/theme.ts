@@ -16,15 +16,18 @@ export const Brand = {
   navy: '#0B4581',
   teal: '#1CCFCB',
   periwinkle: '#7D8EF1',
+  // The logo's purple-to-teal gradient, deepened so a white icon on top stays readable.
+  magicStart: '#6A5BE2',
+  magicEnd: '#0E93A3',
 } as const;
 
 export const Colors = {
   light: {
-    text: '#000000',
+    text: '#14233A',
     background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    backgroundElement: '#F2F5FA',
+    backgroundSelected: '#DDE4F0',
+    textSecondary: '#586479',
     // Navy reads well on the light backgrounds above; teal does not (fails contrast on white).
     tint: Brand.navy,
   },
@@ -76,5 +79,4 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;

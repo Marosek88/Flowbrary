@@ -1,44 +1,128 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
+import { useState, type ComponentProps } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ActionPanel } from './action-panel';
+import { MagicButton } from './magic-button';
+import { ThemedText } from './themed-text';
+import { ThemedView } from './themed-view';
 
+import { TabInfo, type TabName } from '@/constants/tabs';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+// Our own bar on every platform: system tab bars have no raised center button and always need
+// one tab selected, which the welcome screen at / does not have. See docs/decisions/0004.
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const [panelOpen, setPanelOpen] = useState(false);
 
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      tintColor={colors.tint}
-      labelStyle={{ selected: { color: colors.tint } }}>
-      {/* Unlike web, a native tab bar always has one tab selected and cannot open a route without
-          a visible tab, so the welcome screen gets a Home tab here. */}
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
-      </NativeTabs.Trigger>
+    <Tabs style={styles.tabs}>
+      <TabSlot style={styles.slot} />
 
-      <NativeTabs.Trigger name="library">
-        <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="book.closed.fill" md="auto_stories" />
-      </NativeTabs.Trigger>
+      <ThemedView
+        style={[
+          styles.bar,
+          { borderTopColor: theme.backgroundSelected, paddingBottom: insets.bottom + Spacing.one },
+        ]}>
+        <View role="tablist" style={styles.barContent}>
+          <BarTab name="library" />
+          <BarTab name="search" />
+          <View style={styles.item}>
+            <MagicButton onPress={() => setPanelOpen(true)} />
+          </View>
+          <BarTab name="notes" />
+          <BarTab name="profile" />
+        </View>
+      </ThemedView>
 
-      <NativeTabs.Trigger name="quickadd">
-        <NativeTabs.Trigger.Label>Quick Add</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="plus.circle.fill" md="add_circle" />
-      </NativeTabs.Trigger>
+      {/* Declares the routes; the visible triggers above switch to them by name. */}
+      <TabList style={styles.routes}>
+        <TabTrigger name="index" href="/" />
+        <TabTrigger name="library" href="/library" />
+        <TabTrigger name="search" href="/search" />
+        <TabTrigger name="notes" href="/notes" />
+        <TabTrigger name="profile" href="/profile" />
+      </TabList>
 
-      <NativeTabs.Trigger name="search">
-        <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="me">
-        <NativeTabs.Trigger.Label>Me</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+      {panelOpen && <ActionPanel onClose={() => setPanelOpen(false)} />}
+    </Tabs>
   );
 }
+
+function BarTab({ name }: { name: TabName }) {
+  return (
+    <TabTrigger name={name} asChild>
+      <TabButton tab={name} />
+    </TabTrigger>
+  );
+}
+
+type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { tab: TabName };
+
+function TabButton({ tab, isFocused, ...props }: TabButtonProps) {
+  const theme = useTheme();
+  const { label, icon: Icon } = TabInfo[tab];
+
+  return (
+    <Pressable
+      {...props}
+      role="tab"
+      aria-selected={!!isFocused}
+      style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+      <Icon
+        size={24}
+        color={isFocused ? theme.tint : theme.textSecondary}
+        strokeWidth={isFocused ? 2.25 : 1.75}
+      />
+      <ThemedText
+        numberOfLines={1}
+        themeColor={isFocused ? 'tint' : 'textSecondary'}
+        style={[styles.label, isFocused && styles.labelFocused]}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabs: {
+    flex: 1,
+  },
+  slot: {
+    flex: 1,
+  },
+  bar: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: Spacing.two,
+    alignItems: 'center',
+  },
+  barContent: {
+    flexDirection: 'row',
+    width: '100%',
+    maxWidth: 520,
+    paddingHorizontal: Spacing.two,
+  },
+  item: {
+    flex: 1,
+    alignItems: 'center',
+    gap: Spacing.half,
+  },
+  label: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  labelFocused: {
+    fontWeight: 700,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  routes: {
+    display: 'none',
+  },
+});
