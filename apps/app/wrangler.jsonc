@@ -1,0 +1,15 @@
+{
+	// Static-assets-only Worker: serves the Expo Router web static export (web.output = "static" in app.json).
+	// See docs/decisions/0003-hosting-on-cloudflare-workers.md for why.
+	"name": "flowbrary-app",
+	// Set this to today's date when bumping; see https://developers.cloudflare.com/workers/configuration/compatibility-dates/
+	"compatibility_date": "2026-12-17",
+	"assets": {
+		"directory": "./dist",
+		// expo export -p web writes +not-found.html, not 404.html; the build:web script copies it over.
+		"not_found_handling": "404-page"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

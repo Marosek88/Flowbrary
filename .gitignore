@@ -22,3 +22,7 @@ next-env.d.ts
 
 # CDK
 cdk.out/
+
+# Wrangler (Cloudflare Workers)
+.wrangler/
+.dev.vars*
