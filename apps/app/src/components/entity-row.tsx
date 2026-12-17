@@ -21,7 +21,7 @@ export function EntityRow({ title, subtitle, onPress }: EntityRowProps) {
             {subtitle}
           </ThemedText>
         </View>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="smallBold" themeColor="tint">
           {'>'}
         </ThemedText>
       </ThemedView>

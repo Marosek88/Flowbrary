@@ -24,7 +24,9 @@ export function AddEntityRow({ placeholder, addLabel, onAdd }: AddEntityRowProps
         onPress={() => setIsEditing(true)}
         style={({ pressed }) => [styles.addButtonWrapper, pressed && styles.pressed]}>
         <ThemedView type="backgroundElement" style={styles.addButton}>
-          <ThemedText type="smallBold">+ {addLabel}</ThemedText>
+          <ThemedText type="smallBold" themeColor="tint">
+            + {addLabel}
+          </ThemedText>
         </ThemedView>
       </Pressable>
     );
@@ -63,7 +65,9 @@ export function AddEntityRow({ placeholder, addLabel, onAdd }: AddEntityRowProps
           </ThemedText>
         </Pressable>
         <Pressable onPress={commit} hitSlop={Spacing.two}>
-          <ThemedText type="smallBold">Add</ThemedText>
+          <ThemedText type="smallBold" themeColor="tint">
+            Add
+          </ThemedText>
         </Pressable>
       </View>
     </ThemedView>

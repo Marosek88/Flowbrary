@@ -1,22 +1,29 @@
+import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, Brand, MaxContentWidth, Spacing } from '@/constants/theme';
+
+// The source file has a baked-in white background (no transparency), so it sits on a plain
+// white plate here rather than directly on the themed background - keeps it legible in dark mode.
+const LOGO_ASPECT_RATIO = 1536 / 1024;
 
 export default function HomeScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Flowbrary
-          </ThemedText>
+          <ThemedView style={styles.logoPlate}>
+            <Image
+              source={require('@/assets/images/brand/flowbrary-logo.png')}
+              style={styles.logo}
+              contentFit="contain"
+            />
+          </ThemedView>
           <ThemedText type="small" themeColor="textSecondary" style={styles.subtitle}>
             Your home library, room by room, shelf by shelf.
           </ThemedText>
@@ -24,8 +31,10 @@ export default function HomeScreen() {
 
         <Link href="/library" asChild>
           <Pressable style={({ pressed }) => pressed && styles.pressed}>
-            <ThemedView type="backgroundElement" style={styles.cta}>
-              <ThemedText type="smallBold">Enter My Library</ThemedText>
+            <ThemedView style={styles.cta}>
+              <ThemedText type="smallBold" style={styles.ctaText}>
+                Enter My Library
+              </ThemedText>
             </ThemedView>
           </Pressable>
         </Link>
@@ -56,9 +65,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.four,
     gap: Spacing.three,
+    alignSelf: 'stretch',
   },
-  title: {
-    textAlign: 'center',
+  logoPlate: {
+    backgroundColor: '#ffffff',
+    borderRadius: Spacing.four,
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.three,
+    alignSelf: 'stretch',
+  },
+  logo: {
+    width: '100%',
+    aspectRatio: LOGO_ASPECT_RATIO,
   },
   subtitle: {
     textAlign: 'center',
@@ -67,8 +85,12 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   cta: {
+    backgroundColor: Brand.navy,
     borderRadius: Spacing.five,
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.five,
+  },
+  ctaText: {
+    color: '#ffffff',
   },
 });

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Brand, Spacing } from '@/constants/theme';
 import { useLibrary } from '@/lib/library-store';
 
 export default function ContainerScreen() {
@@ -15,6 +15,11 @@ export default function ContainerScreen() {
     <ThemedView style={styles.container}>
       <Stack.Screen options={{ title: container?.name ?? 'Container' }} />
       <ThemedView type="backgroundElement" style={styles.placeholder}>
+        <ThemedView style={styles.badge}>
+          <ThemedText type="subtitle" style={styles.badgeText}>
+            {'\u{1F4F7}'}
+          </ThemedText>
+        </ThemedView>
         <ThemedText type="subtitle" style={styles.centerText}>
           {container?.name ?? 'Container'}
         </ThemedText>
@@ -42,5 +47,16 @@ const styles = StyleSheet.create({
   },
   centerText: {
     textAlign: 'center',
+  },
+  badge: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Brand.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: '#ffffff',
   },
 });
