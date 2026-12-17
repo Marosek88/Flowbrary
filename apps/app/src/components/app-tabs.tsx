@@ -1,3 +1,4 @@
+import { usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -17,11 +18,20 @@ import { useTheme } from '@/hooks/use-theme';
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
-  const [panelOpen, setPanelOpen] = useState(false);
+  const pathname = usePathname();
+  // The page the panel was opened on. Moving to another page (a tab, Open Notes) closes it,
+  // without an effect: it only shows while you are still where you opened it.
+  const [panelPath, setPanelPath] = useState<string | null>(null);
+  const panelOpen = panelPath === pathname;
+  const closePanel = () => setPanelPath(null);
 
   return (
     <Tabs style={styles.tabs}>
-      <TabSlot style={styles.slot} />
+      {/* The panel covers the page but not the bar, so the bar stays usable while it is open. */}
+      <View style={styles.page}>
+        <TabSlot style={styles.slot} />
+        {panelOpen && <ActionPanel onClose={closePanel} />}
+      </View>
 
       <ThemedView
         style={[
@@ -32,7 +42,10 @@ export default function AppTabs() {
           <BarTab name="library" />
           <BarTab name="search" />
           <View style={styles.item}>
-            <MagicButton onPress={() => setPanelOpen(true)} />
+            <MagicButton
+              open={panelOpen}
+              onPress={() => (panelOpen ? closePanel() : setPanelPath(pathname))}
+            />
           </View>
           <BarTab name="notes" />
           <BarTab name="profile" />
@@ -47,8 +60,6 @@ export default function AppTabs() {
         <TabTrigger name="notes" href="/notes" />
         <TabTrigger name="profile" href="/profile" />
       </TabList>
-
-      {panelOpen && <ActionPanel onClose={() => setPanelOpen(false)} />}
     </Tabs>
   );
 }
@@ -96,6 +107,9 @@ function TabButton({ tab, isFocused, ...props }: TabButtonProps) {
 
 const styles = StyleSheet.create({
   tabs: {
+    flex: 1,
+  },
+  page: {
     flex: 1,
   },
   slot: {

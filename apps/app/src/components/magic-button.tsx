@@ -6,15 +6,19 @@ import { GradientFill } from './gradient-fill';
 const SIZE = 60;
 
 type MagicButtonProps = {
+  /** Whether the panel is open; a second tap closes it. */
+  open: boolean;
   onPress: () => void;
 };
 
-// The raised button in the middle of the tab bar. It opens the action panel and is not a route.
-export function MagicButton({ onPress }: MagicButtonProps) {
+// The raised button in the middle of the tab bar. It opens and closes the action panel and is
+// not a route.
+export function MagicButton({ open, onPress }: MagicButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Ask or add anything"
+      accessibilityLabel={open ? 'Close the panel' : 'Ask or add anything'}
+      aria-expanded={open}
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
       <GradientFill id="magic-button" radius={SIZE / 2} />
