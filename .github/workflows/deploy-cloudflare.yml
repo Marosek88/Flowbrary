@@ -1,0 +1,54 @@
+name: Deploy to Cloudflare Workers
+
+# Portfolio (apps/portfolio, Next.js static export) and the app's web build
+# (apps/app, Expo static export) each deploy as their own Workers static-assets
+# site - flowbrary-portfolio and flowbrary-app. See
+# docs/decisions/0003-hosting-on-cloudflare-workers.md.
+#
+# Requires two repo secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   - a token with the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID  - f4b57273d0244b71236c8e8bb3be59d9
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-portfolio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:portfolio
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/portfolio
+          command: deploy
+
+  deploy-app-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:app:web
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/app
+          command: deploy

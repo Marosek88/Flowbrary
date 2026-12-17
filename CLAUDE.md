@@ -109,3 +109,10 @@ pivoted to a personal-library app, code not yet rewritten for it. Next: settle t
 FLO-5 (per-action build log) moved to In Progress (2026-12-17): the logging rule now applies on every device and in
 every chat, typed or voice, not just this repo's hooks. Still open before it can be called done: confirming entries
 from all devices land on the same day's page, and summarizing 2026-12-16.
+
+FLO-2 (CI/CD) moved to In Progress (2026-12-17): hosting decided as Cloudflare Workers Static Assets instead of the
+originally-proposed AWS S3 + CloudFront, see `docs/decisions/0003-hosting-on-cloudflare-workers.md`. Both
+`flowbrary-portfolio` and `flowbrary-app` exist on Cloudflare and are reachable now with a placeholder page;
+`.github/workflows/deploy-cloudflare.yml` builds and deploys both on push to `main` once two repo secrets
+(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) are added - that step needs Marek's own Cloudflare account access
+and isn't done yet.

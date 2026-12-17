@@ -9,6 +9,7 @@
     "app:web": "npm run web -w @flowbrary/app",
     "portfolio": "npm run dev -w @flowbrary/portfolio",
     "build:portfolio": "npm run build -w @flowbrary/portfolio",
+    "build:app:web": "npm run build:web -w @flowbrary/app",
     "check": "npm run typecheck --workspaces"
   }
 }

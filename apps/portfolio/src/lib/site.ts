@@ -3,7 +3,7 @@ export const site = {
   title: "Flowbrary",
   tagline: "An AI librarian for your home book collection - and an open record of how it was built.",
   links: {
-    app: "", // TODO: live web app URL once deployed
+    app: "https://flowbrary-app.marek-kubiak88.workers.dev",
     github: "https://github.com/Marosek88/Flowbrary",
     linkedin: "https://www.linkedin.com/in/marek-kubiak-7ba78787/",
   },
