@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,16 +6,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, Brand, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Brand, MaxContentWidth, Spacing } from '@/constants/theme';
 import { pickWelcomeMessage } from '@/constants/welcome-messages';
 
 // The source file has a baked-in white background (no transparency), so it sits on a plain
 // white plate here rather than directly on the themed background - keeps it legible in dark mode.
 const LOGO_ASPECT_RATIO = 1536 / 1024;
 
-export default function HomeScreen() {
-  // Lazy initializer so the greeting is picked once per time this screen mounts (app open /
-  // tab revisit after navigating away), not re-rolled on every re-render.
+type WelcomeScreenProps = {
+  onEnter: () => void;
+};
+
+// Shown once per app open, before the tab bar mounts - matches the splash in the clickable
+// prototype. Lives outside Expo Router's tab navigator (see src/app/_layout.tsx): it isn't a
+// route of its own, so there's no tab bar to hide behind it.
+export function WelcomeScreen({ onEnter }: WelcomeScreenProps) {
+  // Lazy initializer so the greeting is picked once per app open, not re-rolled on every re-render.
   const [greeting] = useState(pickWelcomeMessage);
 
   return (
@@ -35,15 +40,13 @@ export default function HomeScreen() {
           </ThemedText>
         </ThemedView>
 
-        <Link href="/library" asChild>
-          <Pressable style={({ pressed }) => pressed && styles.pressed}>
-            <ThemedView style={styles.cta}>
-              <ThemedText type="smallBold" style={styles.ctaText}>
-                Enter My Library
-              </ThemedText>
-            </ThemedView>
-          </Pressable>
-        </Link>
+        <Pressable onPress={onEnter} style={({ pressed }) => pressed && styles.pressed}>
+          <ThemedView style={styles.cta}>
+            <ThemedText type="smallBold" style={styles.ctaText}>
+              Enter My Library
+            </ThemedText>
+          </ThemedView>
+        </Pressable>
 
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
@@ -63,7 +66,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.five,
-    paddingBottom: BottomTabInset + Spacing.three,
+    paddingBottom: Spacing.three,
     maxWidth: MaxContentWidth,
   },
   heroSection: {
