@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { NoteCard } from '@/components/note-card';
 import { TabScreen } from '@/components/tab-screen';
