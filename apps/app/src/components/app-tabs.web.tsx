@@ -18,6 +18,9 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
+          {/* The welcome screen needs a trigger to be a route in these tabs, but has no button:
+              on / no tab is selected, and the four below are the choices. */}
+          <TabTrigger name="index" href="/" style={styles.hiddenTrigger} />
           <TabTrigger name="library" href="/library" asChild>
             <TabButton>Library</TabButton>
           </TabTrigger>
@@ -81,6 +84,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
+  },
+  hiddenTrigger: {
+    display: 'none',
   },
   pressed: {
     opacity: 0.7,

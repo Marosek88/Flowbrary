@@ -1,4 +1,4 @@
-// Shown on the welcome splash (the Home tab) - one picked at random each time the screen mounts.
+// Shown on the welcome screen (the / route) - one picked at random each time the app opens.
 // Mix of sincere and quirky, all book-lover / librarian flavored, per the 2026-12-17 design chat.
 export const WelcomeMessages = [
   'Welcome back to the stacks.',

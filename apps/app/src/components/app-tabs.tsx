@@ -13,6 +13,13 @@ export default function AppTabs() {
       indicatorColor={colors.backgroundElement}
       tintColor={colors.tint}
       labelStyle={{ selected: { color: colors.tint } }}>
+      {/* Unlike web, a native tab bar always has one tab selected and cannot open a route without
+          a visible tab, so the welcome screen gets a Home tab here. */}
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="library">
         <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="book.closed.fill" md="auto_stories" />
