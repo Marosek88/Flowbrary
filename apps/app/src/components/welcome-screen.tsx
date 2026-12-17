@@ -1,27 +1,28 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { useSyncExternalStore } from 'react';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Brand, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { pickWelcomeMessage } from '@/constants/welcome-messages';
 
 // The source file has a baked-in white background (no transparency), so it sits on a plain
 // white plate here rather than directly on the themed background - keeps it legible in dark mode.
 const LOGO_ASPECT_RATIO = 1536 / 1024;
 
-type WelcomeScreenProps = {
-  onEnter: () => void;
-};
+// Picked once per app open. The web build is prerendered, so the page starts with a blank line
+// (a non-breaking space, to hold the height) and the greeting fills in on the client: a random
+// pick in the prerendered HTML would not match the client's and React would throw the page away.
+const greeting = pickWelcomeMessage();
+const subscribe = () => () => {};
+const getGreeting = () => greeting;
+const getServerGreeting = () => '\u00A0';
 
-// Shown once per app open, before the tab bar mounts - matches the splash in the clickable
-// prototype. Lives outside Expo Router's tab navigator (see src/app/_layout.tsx): it isn't a
-// route of its own, so there's no tab bar to hide behind it.
-export function WelcomeScreen({ onEnter }: WelcomeScreenProps) {
-  // Lazy initializer so the greeting is picked once per app open, not re-rolled on every re-render.
-  const [greeting] = useState(pickWelcomeMessage);
+// The home route (/). It only welcomes - the tab bar is how you choose where to go.
+export function WelcomeScreen() {
+  const message = useSyncExternalStore(subscribe, getGreeting, getServerGreeting);
 
   return (
     <ThemedView style={styles.container}>
@@ -35,17 +36,9 @@ export function WelcomeScreen({ onEnter }: WelcomeScreenProps) {
             />
           </ThemedView>
           <ThemedText type="small" themeColor="textSecondary" style={styles.subtitle}>
-            {greeting}
+            {message}
           </ThemedText>
         </ThemedView>
-
-        <Pressable onPress={onEnter} style={({ pressed }) => pressed && styles.pressed}>
-          <ThemedView style={styles.cta}>
-            <ThemedText type="smallBold" style={styles.ctaText}>
-              Enter My Library
-            </ThemedText>
-          </ThemedView>
-        </Pressable>
       </SafeAreaView>
     </ThemedView>
   );
@@ -62,8 +55,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.five,
-    paddingBottom: Spacing.three,
+    paddingBottom: BottomTabInset + Spacing.three,
     maxWidth: MaxContentWidth,
   },
   heroSection: {
@@ -86,17 +78,5 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  cta: {
-    backgroundColor: Brand.navy,
-    borderRadius: Spacing.five,
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.five,
-  },
-  ctaText: {
-    color: '#ffffff',
   },
 });
