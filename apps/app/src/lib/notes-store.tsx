@@ -24,9 +24,34 @@ export const SampleBooks = [
   'Pride and Prejudice',
   'Project Hail Mary',
   'The Hobbit',
+  'The Left Hand of Darkness',
 ] as const;
 
 const sampleNotes: Note[] = [
+  {
+    id: 'sample-3',
+    kind: 'quote',
+    text: 'Beware; for I am fearless, and therefore powerful.',
+    book: 'Frankenstein',
+    page: 172,
+    when: 'Today',
+  },
+  {
+    id: 'sample-4',
+    kind: 'note',
+    text: 'Gender as something a whole society could live without - strange at first, then it stops feeling alien. Want to reread the chapter on kemmer.',
+    book: 'The Left Hand of Darkness',
+    page: 55,
+    when: 'Yesterday',
+  },
+  {
+    id: 'sample-7',
+    kind: 'bookmark',
+    text: 'Stopped at page 80, right after the trolls.',
+    book: 'The Hobbit',
+    page: 80,
+    when: 'Yesterday',
+  },
   {
     id: 'sample-1',
     kind: 'note',
@@ -42,35 +67,12 @@ const sampleNotes: Note[] = [
     when: 'Yesterday',
   },
   {
-    id: 'sample-3',
-    kind: 'quote',
-    text: 'Beware; for I am fearless, and therefore powerful.',
-    book: 'Frankenstein',
-    page: 172,
-    when: 'Today',
-  },
-  {
-    id: 'sample-4',
-    kind: 'bookmark',
-    text: 'Stopped just after the second experiment.',
-    book: 'Project Hail Mary',
-    page: 55,
-    when: 'Yesterday',
-  },
-  {
     id: 'sample-5',
     kind: 'quote',
     text: 'I declare after all there is no enjoyment like reading!',
     book: 'Pride and Prejudice',
     page: 54,
     when: '12 Dec',
-  },
-  {
-    id: 'sample-6',
-    kind: 'note',
-    text: 'Bought at the station bookshop because the owner would not stop talking about it. Worth it.',
-    book: 'The Hobbit',
-    when: '9 Dec',
   },
 ];
 

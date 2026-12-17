@@ -1,6 +1,4 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import DoorOpen from 'lucide-react-native/icons/door-open';
-import LibraryBig from 'lucide-react-native/icons/library-big';
 import { FlatList, StyleSheet } from 'react-native';
 
 import { AddEntityRow } from '@/components/add-entity-row';
@@ -11,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLibrary } from '@/lib/library-store';
+import { containerIcon, roomIcon } from '@/lib/place-icons';
 
 export default function RoomScreen() {
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
@@ -24,7 +23,7 @@ export default function RoomScreen() {
       <Stack.Screen
         options={{
           title: room?.name ?? 'Room',
-          headerTitle: () => <HeaderTitle icon={DoorOpen} title={room?.name ?? 'Room'} />,
+          headerTitle: () => <HeaderTitle icon={roomIcon(room?.name ?? '')} title={room?.name ?? 'Room'} />,
         }}
       />
       <FlatList
@@ -38,11 +37,12 @@ export default function RoomScreen() {
             {room?.name ?? 'this room'}.
           </ThemedText>
         }
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <EntityRow
-            icon={LibraryBig}
+            icon={containerIcon(item.name)}
+            index={index}
             title={item.name}
-            subtitle="Tap to open"
+            subtitle="No books yet"
             onPress={() => router.push(`/library/room/${roomId}/container/${item.id}`)}
           />
         )}
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
   },
   separator: {
-    height: Spacing.two,
+    height: Spacing.three - Spacing.one,
   },
   footer: {
     marginTop: Spacing.two,

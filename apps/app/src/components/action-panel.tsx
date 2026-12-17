@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Camera from 'lucide-react-native/icons/camera';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import Mic from 'lucide-react-native/icons/mic';
+import NotebookPen from 'lucide-react-native/icons/notebook-pen';
+import Send from 'lucide-react-native/icons/send';
 import Sparkles from 'lucide-react-native/icons/sparkles';
 import X from 'lucide-react-native/icons/x';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -17,10 +19,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GradientFill } from './gradient-fill';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
-import { Brand, Spacing } from '@/constants/theme';
+import { Brand, Spacing, Tones } from '@/constants/theme';
 import { useOpenPlace } from '@/hooks/use-open-place';
 import { useTheme } from '@/hooks/use-theme';
 import { useNotes } from '@/lib/notes-store';
@@ -41,7 +44,8 @@ type ActionPanelProps = {
 };
 
 // Opened by the magic button, over whatever page you are on: one box for anything, plus the
-// camera. If a room or container is open, what you add is attached to it unless you detach it. Answers are simulated (src/lib/simulated-actions.ts); camera and voice are not built.
+// camera. If a room or container is open, what you add is attached to it unless you detach it.
+// Answers are simulated (src/lib/simulated-actions.ts); camera and voice are not built.
 export function ActionPanel({ onClose }: ActionPanelProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -50,6 +54,7 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
   const [detached, setDetached] = useState(false);
   const place = detached ? undefined : openPlace;
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [unavailable, setUnavailable] = useState<'camera' | 'voice' | null>(null);
 
@@ -91,8 +96,10 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
           style={styles.backdrop}
         />
         <ThemedView style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.three }]}>
+          <View style={[styles.handle, { backgroundColor: theme.border }]} />
+
           <View style={styles.header}>
-            <Sparkles size={22} color={Brand.magicStart} strokeWidth={2} />
+            <Sparkles size={26} color={Brand.magicStart} strokeWidth={1.75} />
             <ThemedText accessibilityRole="header" style={styles.title}>
               What would you like to do?
             </ThemedText>
@@ -106,9 +113,9 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
           </View>
 
           {place && (
-            <ThemedView type="backgroundElement" style={styles.place}>
-              <MapPin size={16} color={theme.tint} strokeWidth={2} />
-              <ThemedText type="smallBold" themeColor="tint" numberOfLines={1} style={styles.placeName}>
+            <View style={[styles.place, { backgroundColor: theme.tintSoft }]}>
+              <MapPin size={16} color={theme.tint} strokeWidth={2.25} />
+              <ThemedText type="smallBold" themeColor="tint" numberOfLines={1} style={styles.shrink}>
                 {place.name}
               </ThemedText>
               <Pressable
@@ -116,20 +123,26 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
                 accessibilityLabel={`Don't attach to ${place.name}`}
                 hitSlop={Spacing.three}
                 onPress={() => setDetached(true)}>
-                <X size={16} color={theme.textSecondary} strokeWidth={2} />
+                <X size={16} color={theme.tint} strokeWidth={2.25} />
               </Pressable>
-            </ThemedView>
+            </View>
           )}
 
-          <ThemedView type="backgroundElement" style={styles.inputBox}>
+          <ThemedView
+            type="card"
+            style={[styles.inputBox, focused && { borderColor: Brand.magicEnd }]}>
             <TextInput
               autoFocus
               multiline
               value={text}
               onChangeText={setText}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
               accessibilityLabel="Your request"
               placeholder={
-                place ? `Say something about ${place.name}...` : 'Add a note, save a quote, find a book...'
+                place
+                  ? `Say something about ${place.name}...`
+                  : 'Add a note, save a quote, find a book...'
               }
               placeholderTextColor={theme.textSecondary}
               style={[styles.input, { color: theme.text }]}
@@ -137,10 +150,10 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
             <View style={styles.tools}>
               <View style={styles.toolGroup}>
                 <ToolButton label="Scan with camera" onPress={() => showUnavailable('camera')}>
-                  <Camera size={22} color={theme.tint} strokeWidth={1.75} />
+                  <Camera size={20} color={theme.text} strokeWidth={1.75} />
                 </ToolButton>
                 <ToolButton label="Talk" onPress={() => showUnavailable('voice')}>
-                  <Mic size={22} color={theme.tint} strokeWidth={1.75} />
+                  <Mic size={20} color={theme.text} strokeWidth={1.75} />
                 </ToolButton>
               </View>
               <Pressable
@@ -153,27 +166,13 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
                   !canSend && styles.sendDisabled,
                   pressed && styles.pressed,
                 ]}>
-                <ArrowUp size={22} color="#ffffff" strokeWidth={2.25} />
+                <GradientFill id="send-button" radius={14} />
+                <View>
+                  <Send size={20} color="#ffffff" strokeWidth={2} />
+                </View>
               </Pressable>
             </View>
           </ThemedView>
-
-          {outcome && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={[styles.outcome, { borderColor: Brand.magicEnd }]}>
-              <ThemedText type="smallBold">{outcome.title}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {outcome.detail}
-              </ThemedText>
-              {outcome.noteId && (
-                <View style={styles.outcomeActions}>
-                  <TextButton label="Open Notes" onPress={openNotes} />
-                  <TextButton label="Undo" onPress={undo} />
-                </View>
-              )}
-            </View>
-          )}
 
           {unavailable && (
             <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
@@ -183,19 +182,67 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
             </ThemedText>
           )}
 
-          {!outcome && !unavailable && (
+          {!unavailable && (
             <View style={styles.examples}>
-              {(place ? placeExamples : examples).map((example) => (
-                <Pressable
-                  key={example}
-                  accessibilityRole="button"
-                  onPress={() => setText(example)}
-                  style={({ pressed }) => pressed && styles.pressed}>
-                  <View style={[styles.example, { borderColor: theme.backgroundSelected }]}>
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                Examples
+              </ThemedText>
+              <View style={styles.exampleList}>
+                {(place ? placeExamples : examples).map((example) => (
+                  <Pressable
+                    key={example}
+                    accessibilityRole="button"
+                    onPress={() => setText(example)}
+                    style={({ pressed }) => [
+                      styles.example,
+                      { backgroundColor: Tones[1].background },
+                      pressed && styles.pressed,
+                    ]}>
+                    <Sparkles size={16} color={Tones[1].icon} strokeWidth={1.75} />
                     <ThemedText type="small">{example}</ThemedText>
-                  </View>
-                </Pressable>
-              ))}
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {outcome && (
+            <View
+              accessibilityLiveRegion="polite"
+              style={[styles.outcome, { backgroundColor: Tones[0].background }]}>
+              <View style={styles.outcomeTitle}>
+                <CircleCheck size={22} color="#ffffff" fill={Tones[0].icon} strokeWidth={2} />
+                <ThemedText style={styles.outcomeText}>{outcome.title}</ThemedText>
+              </View>
+              <ThemedText type="small" themeColor="textSecondary">
+                {outcome.detail}
+              </ThemedText>
+              {outcome.noteId && (
+                <View style={styles.outcomeActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={openNotes}
+                    style={({ pressed }) => [
+                      styles.openNotes,
+                      { borderColor: theme.border, backgroundColor: theme.card },
+                      pressed && styles.pressed,
+                    ]}>
+                    <NotebookPen size={18} color={theme.tint} strokeWidth={1.75} />
+                    <ThemedText type="smallBold" themeColor="tint">
+                      Open Notes
+                    </ThemedText>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    hitSlop={Spacing.two}
+                    onPress={undo}
+                    style={({ pressed }) => pressed && styles.pressed}>
+                    <ThemedText type="smallBold" themeColor="tint">
+                      Undo
+                    </ThemedText>
+                  </Pressable>
+                </View>
+              )}
             </View>
           )}
 
@@ -211,31 +258,19 @@ export function ActionPanel({ onClose }: ActionPanelProps) {
 type ToolButtonProps = {
   label: string;
   onPress: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 function ToolButton({ label, onPress, children }: ToolButtonProps) {
+  const theme = useTheme();
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.tool, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.tool, { borderColor: theme.border }, pressed && styles.pressed]}>
       {children}
-    </Pressable>
-  );
-}
-
-function TextButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      hitSlop={Spacing.two}
-      onPress={onPress}
-      style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedText type="smallBold" themeColor="tint">
-        {label}
-      </ThemedText>
     </Pressable>
   );
 }
@@ -248,26 +283,33 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(11, 30, 60, 0.4)',
+    backgroundColor: 'rgba(11, 30, 60, 0.45)',
   },
   sheet: {
     width: '100%',
     maxWidth: 560,
-    borderTopLeftRadius: Spacing.four,
-    borderTopRightRadius: Spacing.four,
-    padding: Spacing.three,
-    paddingTop: Spacing.four,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: Spacing.four,
+    paddingTop: Spacing.two,
     gap: Spacing.three,
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 5,
+    borderRadius: 3,
+    marginBottom: Spacing.one,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: Spacing.two + Spacing.half,
   },
   title: {
     flex: 1,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 20,
+    lineHeight: 26,
     fontWeight: 700,
   },
   place: {
@@ -276,25 +318,29 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     maxWidth: '100%',
     gap: Spacing.two,
-    borderRadius: Spacing.five,
+    borderRadius: Spacing.three,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
   },
-  placeName: {
+  shrink: {
     flexShrink: 1,
   },
   inputBox: {
-    borderRadius: Spacing.three,
-    padding: Spacing.two,
-    gap: Spacing.one,
+    borderWidth: 1.5,
+    borderColor: '#8FD9DA',
+    borderRadius: Spacing.three + Spacing.one,
+    padding: Spacing.two + Spacing.half,
+    gap: Spacing.two,
   },
   input: {
     // 16 or more, or iOS Safari zooms the page when the field gets focus.
-    fontSize: 16,
-    lineHeight: 22,
-    minHeight: 66,
-    padding: Spacing.two,
+    fontSize: 17,
+    lineHeight: 24,
+    minHeight: 56,
+    padding: Spacing.one,
     textAlignVertical: 'top',
+    // The box around it shows focus instead of the browser's own outline.
+    outlineWidth: 0,
   },
   tools: {
     flexDirection: 'row',
@@ -303,40 +349,67 @@ const styles = StyleSheet.create({
   },
   toolGroup: {
     flexDirection: 'row',
+    gap: Spacing.two,
   },
   tool: {
     width: 44,
     height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   send: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Brand.navy,
   },
   sendDisabled: {
-    opacity: 0.35,
-  },
-  outcome: {
-    borderLeftWidth: 3,
-    paddingLeft: Spacing.three,
-    gap: Spacing.half,
-  },
-  outcomeActions: {
-    flexDirection: 'row',
-    gap: Spacing.four,
-    marginTop: Spacing.one,
+    opacity: 0.4,
   },
   examples: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  exampleList: {
+    alignItems: 'flex-start',
     gap: Spacing.two,
   },
   example: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    borderRadius: Spacing.five,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
+  },
+  outcome: {
+    borderRadius: Spacing.three + Spacing.one,
+    padding: Spacing.three,
+    gap: Spacing.one,
+  },
+  outcomeTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  outcomeText: {
+    flex: 1,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: 700,
+  },
+  outcomeActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.four,
+    marginTop: Spacing.two,
+  },
+  openNotes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
     borderWidth: 1,
     borderRadius: Spacing.five,
     paddingVertical: Spacing.two,

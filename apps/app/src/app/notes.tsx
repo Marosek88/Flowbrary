@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { NoteCard } from '@/components/note-card';
 import { TabScreen } from '@/components/tab-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Brand, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { isInInbox, useNotes, type Note } from '@/lib/notes-store';
 
 type Filter = 'all' | 'quotes' | 'notes' | 'inbox';
@@ -38,6 +39,7 @@ const filters: { id: Filter; label: string; matches: (note: Note) => boolean; em
 ];
 
 export default function NotesScreen() {
+  const theme = useTheme();
   const { notes, fileNote } = useNotes();
   const [selected, setSelected] = useState<Filter>('all');
 
@@ -61,10 +63,17 @@ export default function NotesScreen() {
               aria-pressed={isSelected}
               onPress={() => setSelected(id)}
               style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type={isSelected ? 'tint' : 'backgroundElement'} style={styles.filter}>
-                <ThemedText type="smallBold" themeColor={isSelected ? 'background' : 'textSecondary'}>
-                  {id === 'inbox' && inboxCount > 0 ? `${label} (${inboxCount})` : label}
+              <ThemedView
+                type={isSelected ? 'tint' : 'card'}
+                style={[styles.filter, { borderColor: isSelected ? theme.tint : theme.border }]}>
+                <ThemedText type="smallBold" themeColor={isSelected ? 'background' : 'text'}>
+                  {label}
                 </ThemedText>
+                {id === 'inbox' && inboxCount > 0 && (
+                  <View style={styles.count} aria-label={`${inboxCount} to sort`}>
+                    <ThemedText style={styles.countText}>{inboxCount}</ThemedText>
+                  </View>
+                )}
               </ThemedView>
             </Pressable>
           );
@@ -92,20 +101,39 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   filters: {
-    gap: Spacing.two,
+    gap: Spacing.two - Spacing.half,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },
   filter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    borderWidth: 1,
     borderRadius: Spacing.five,
     paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three - Spacing.half,
+    paddingHorizontal: Spacing.three - Spacing.one,
+  },
+  count: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: Spacing.one,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Brand.magicStart,
+  },
+  countText: {
+    color: '#ffffff',
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: 700,
   },
   list: {
     padding: Spacing.three,
     paddingTop: Spacing.two,
     paddingBottom: Spacing.five,
-    gap: Spacing.two,
+    gap: Spacing.three - Spacing.one,
   },
   empty: {
     paddingVertical: Spacing.five,

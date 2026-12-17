@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import DoorOpen from 'lucide-react-native/icons/door-open';
 import { FlatList, StyleSheet } from 'react-native';
 
 import { AddEntityRow } from '@/components/add-entity-row';
@@ -9,12 +8,13 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useLibrary } from '@/lib/library-store';
+import { containerSummary, roomIcon } from '@/lib/place-icons';
 
 export default function LibraryScreen() {
-  const { rooms, addRoom } = useLibrary();
+  const { rooms, addRoom, getContainersForRoom } = useLibrary();
 
   return (
-    <TabScreen tab="library">
+    <TabScreen tab="library" subtitle="Books, right where you left them.">
       <FlatList
         data={rooms}
         keyExtractor={(room) => room.id}
@@ -26,11 +26,12 @@ export default function LibraryScreen() {
             your books live.
           </ThemedText>
         }
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <EntityRow
-            icon={DoorOpen}
+            icon={roomIcon(item.name)}
+            index={index}
             title={item.name}
-            subtitle="Tap to see containers"
+            subtitle={containerSummary(getContainersForRoom(item.id))}
             onPress={() => router.push(`/library/room/${item.id}`)}
           />
         )}
@@ -50,7 +51,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.two,
   },
   separator: {
-    height: Spacing.two,
+    height: Spacing.three - Spacing.one,
   },
   footer: {
     marginTop: Spacing.two,
