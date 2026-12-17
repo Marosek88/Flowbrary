@@ -1,12 +1,6 @@
-import { useSyncExternalStore } from 'react';
-import { Appearance } from 'react-native';
-
-function subscribe(onStoreChange: () => void) {
-  const subscription = Appearance.addChangeListener(onStoreChange);
-  return () => subscription.remove();
-}
-
-export function useColorScheme() {
-  // Match the server's fallback during hydration before reading the browser's color scheme.
-  return useSyncExternalStore(subscribe, Appearance.getColorScheme, () => 'light');
+// Locked to light until dark mode gets its own designed theme (FLO-11) - the app otherwise
+// followed the browser's color scheme, which produced an unstyled-looking black background
+// anywhere dark mode was on, since only the light palette has had design attention so far.
+export function useColorScheme(): 'light' | 'dark' {
+  return 'light';
 }
