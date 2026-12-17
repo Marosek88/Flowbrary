@@ -105,3 +105,7 @@ Build log pages, logging hooks, `/devlog` skill. Nothing deployed. Renamed to Fl
 pivoted to a personal-library app, code not yet rewritten for it. Next: settle the shelf-scanning MVP decisions in
 `devlog/daily/2026-12-16.md` (location model, confidence thresholds) before touching `apps/app`, then see
 `docs/decisions/0001-monorepo-and-stack.md` "Open questions".
+
+FLO-5 (per-action build log) moved to In Progress (2026-12-17): the logging rule now applies on every device and in
+every chat, typed or voice, not just this repo's hooks. Still open before it can be called done: confirming entries
+from all devices land on the same day's page, and summarizing 2026-12-16.
