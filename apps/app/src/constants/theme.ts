@@ -28,6 +28,9 @@ export const Colors = {
     backgroundElement: '#F2F5FA',
     backgroundSelected: '#DDE4F0',
     textSecondary: '#586479',
+    card: '#ffffff',
+    border: '#E4E9F2',
+    tintSoft: '#E6EDF8',
     // Navy reads well on the light backgrounds above; teal does not (fails contrast on white).
     tint: Brand.navy,
   },
@@ -37,6 +40,9 @@ export const Colors = {
     backgroundElement: '#212225',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
+    card: '#17191C',
+    border: '#2E3135',
+    tintSoft: '#123B44',
     // Teal reads well on the dark backgrounds above; navy does not (too close to black).
     tint: Brand.teal,
   },
@@ -80,3 +86,12 @@ export const Spacing = {
 } as const;
 
 export const MaxContentWidth = 800;
+
+/** Soft lift for cards and the raised button; boxShadow works on web, iOS and Android here. */
+export const CardShadow = '0 1px 2px rgba(20, 35, 58, 0.05), 0 6px 16px rgba(20, 35, 58, 0.06)';
+
+/** Tinted tiles behind room and container icons, alternating by position in the list. */
+export const Tones = [
+  { background: '#E2F6F5', icon: '#0E8593' },
+  { background: '#ECEEFC', icon: '#5363D0' },
+] as const;

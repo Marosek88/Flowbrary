@@ -73,7 +73,12 @@ function TabButton({ tab, isFocused, ...props }: TabButtonProps) {
       {...props}
       role="tab"
       aria-selected={!!isFocused}
-      style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+      style={({ pressed }) => [
+        styles.item,
+        styles.tab,
+        isFocused && { backgroundColor: theme.tintSoft },
+        pressed && styles.pressed,
+      ]}>
       <Icon
         size={24}
         color={isFocused ? theme.tint : theme.textSecondary}
@@ -111,6 +116,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     gap: Spacing.half,
+  },
+  tab: {
+    marginHorizontal: Spacing.one,
+    paddingVertical: Spacing.one + Spacing.half,
+    borderRadius: Spacing.three,
   },
   label: {
     fontSize: 12,

@@ -1,6 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import Camera from 'lucide-react-native/icons/camera';
-import LibraryBig from 'lucide-react-native/icons/library-big';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { HeaderTitle } from '@/components/header-title';
@@ -9,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLibrary } from '@/lib/library-store';
+import { containerIcon } from '@/lib/place-icons';
 
 export default function ContainerScreen() {
   const { containerId } = useLocalSearchParams<{ containerId: string }>();
@@ -21,7 +21,7 @@ export default function ContainerScreen() {
         options={{
           title: container?.name ?? 'Container',
           headerTitle: () => (
-            <HeaderTitle icon={LibraryBig} title={container?.name ?? 'Container'} />
+            <HeaderTitle icon={containerIcon(container?.name ?? '')} title={container?.name ?? 'Container'} />
           ),
         }}
       />
