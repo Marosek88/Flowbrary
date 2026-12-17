@@ -7,6 +7,17 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/**
+ * Flowbrary brand colors, sampled from the logo (navy "Flow" wordmark, teal "brary" wordmark,
+ * periwinkle from the open-book mark's gradient). Theme-independent - use `tint` below for
+ * text/icons that need to stay legible on both light and dark backgrounds.
+ */
+export const Brand = {
+  navy: '#0B4581',
+  teal: '#1CCFCB',
+  periwinkle: '#7D8EF1',
+} as const;
+
 export const Colors = {
   light: {
     text: '#000000',
@@ -14,6 +25,8 @@ export const Colors = {
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
+    // Navy reads well on the light backgrounds above; teal does not (fails contrast on white).
+    tint: Brand.navy,
   },
   dark: {
     text: '#ffffff',
@@ -21,6 +34,8 @@ export const Colors = {
     backgroundElement: '#212225',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
+    // Teal reads well on the dark backgrounds above; navy does not (too close to black).
+    tint: Brand.teal,
   },
 } as const;
 
