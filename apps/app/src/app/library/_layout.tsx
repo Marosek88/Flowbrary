@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
 
-import { HeaderLogo, HeaderLogoSize } from '@/components/header-logo';
+import { headerLogoSpace } from '@/components/header-logo';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -15,7 +16,8 @@ export default function LibraryLayout() {
         headerTintColor: colors.text,
         headerShadowVisible: false,
         headerTitleStyle: { color: colors.text },
-        headerRight: () => <HeaderLogo height={HeaderLogoSize.stack} />,
+        // Room for the logo, which sits above every page (see header-logo.tsx).
+        headerRight: () => <View style={{ width: headerLogoSpace }} />,
       }}>
       <Stack.Screen name="index" options={{ title: 'My Library', headerShown: false }} />
       <Stack.Screen name="room/[roomId]/index" />
