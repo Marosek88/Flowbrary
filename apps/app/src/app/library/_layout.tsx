@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 
+import { HeaderLogo, HeaderLogoSize } from '@/components/header-logo';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -14,6 +15,7 @@ export default function LibraryLayout() {
         headerTintColor: colors.text,
         headerShadowVisible: false,
         headerTitleStyle: { color: colors.text },
+        headerRight: () => <HeaderLogo height={HeaderLogoSize.stack} />,
       }}>
       <Stack.Screen name="index" options={{ title: 'My Library', headerShown: false }} />
       <Stack.Screen name="room/[roomId]/index" />

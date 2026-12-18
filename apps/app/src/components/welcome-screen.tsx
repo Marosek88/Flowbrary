@@ -1,5 +1,13 @@
 import { Image } from 'expo-image';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useFocusEffect } from 'expo-router';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ComponentRef,
+  type RefObject,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -9,13 +17,17 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
+import { HeaderLogoSize, headerLogoBox } from '@/components/header-logo';
+import { tabHeaderStyles } from '@/components/tab-screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, MaxContentWidth, Spacing } from '@/constants/theme';
 import { pickWelcomeMessage } from '@/constants/welcome-messages';
+import { usePageTransition } from '@/lib/page-transition';
 
 // The source file has a baked-in #FEFEFE background (no transparency): the page uses the same
 // color so its edge doesn't show, and the color washes sit below it, at the bottom of the screen.
@@ -29,29 +41,122 @@ const subscribe = () => () => {};
 const getGreeting = () => greeting;
 const getServerGreeting = () => ' ';
 
-// The home route (/). It only welcomes - the tab bar is how you choose where to go.
+const flyTiming = { duration: 560, easing: Easing.inOut(Easing.cubic) };
+
+type Flight = { x: number; y: number; scale: number };
+type ViewHandle = ComponentRef<typeof View>;
+
+// The home route (/). It only welcomes - the tab bar is how you choose where to go. Choosing a
+// tab plays its exit: the logo flies to the top right corner, shrinking to the size it has in
+// every page's header, while the greeting and the glow fade out. The tab then fades in around it.
 export function WelcomeScreen() {
   const message = useSyncExternalStore(subscribe, getGreeting, getServerGreeting);
+  const { setWelcomeExit } = usePageTransition();
+
+  const logoRef = useRef<ViewHandle>(null);
+  const targetRef = useRef<ViewHandle>(null);
+  const flight = useSharedValue<Flight>({ x: 0, y: 0, scale: 1 });
+  const progress = useSharedValue(0);
+
+  // Ready on every visit (the tab keeps this screen mounted), and gone while elsewhere.
+  useFocusEffect(
+    useCallback(() => {
+      progress.set(0);
+      setWelcomeExit(
+        () =>
+          new Promise<void>((resolve) => {
+            measureFlight(logoRef.current, targetRef.current).then((measured) => {
+              flight.set(measured);
+              progress.set(
+                withTiming(1, flyTiming, (finished) => {
+                  if (finished) scheduleOnRN(resolve);
+                }),
+              );
+            });
+          }),
+      );
+      return () => setWelcomeExit(null);
+    }, [flight, progress, setWelcomeExit]),
+  );
+
+  const logoStyle = useAnimatedStyle(() => {
+    const p = progress.get();
+    const { x, y, scale } = flight.get();
+    return {
+      transform: [
+        { translateX: x * p },
+        { translateY: y * p },
+        { scale: interpolate(p, [0, 1], [1, scale]) },
+      ],
+    };
+  });
+  // The rest is gone well before the logo lands, so the page fades into a calm screen.
+  const restStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.get(), [0, 0.6], [1, 0], 'clamp'),
+  }));
 
   return (
     <ThemedView style={[styles.container, styles.logoBackground]}>
-      <ColorWashes />
+      <Animated.View style={[StyleSheet.absoluteFill, restStyle]} pointerEvents="none">
+        <ColorWashes />
+      </Animated.View>
+      <LandingSpot targetRef={targetRef} />
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-        <Image
-          source={require('@/assets/images/brand/flowbrary-logo.png')}
-          style={styles.logo}
-          contentFit="contain"
-          accessibilityLabel="Flowbrary"
-        />
-        <ThemedText accessibilityRole="header" style={styles.greeting}>
-          {message}
-        </ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.supporting}>
-          Keep track of your books, notes and reading - all in one place.
-        </ThemedText>
+        <Animated.View ref={logoRef} style={[styles.logo, logoStyle]}>
+          <Image
+            source={require('@/assets/images/brand/flowbrary-logo.png')}
+            style={styles.logoImage}
+            contentFit="contain"
+            accessibilityLabel="Flowbrary"
+          />
+        </Animated.View>
+        <Animated.View style={[styles.words, restStyle]}>
+          <ThemedText accessibilityRole="header" style={styles.greeting}>
+            {message}
+          </ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.supporting}>
+            Keep track of your books, notes and reading - all in one place.
+          </ThemedText>
+        </Animated.View>
       </SafeAreaView>
     </ThemedView>
   );
+}
+
+// An invisible copy of a tab page's header, laid out the same way, marking where the logo sits
+// on every page. Measuring it, rather than repeating the numbers, keeps the landing exact.
+function LandingSpot({ targetRef }: { targetRef: RefObject<ViewHandle | null> }) {
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.landing]} pointerEvents="none" aria-hidden>
+      <SafeAreaView edges={['top', 'left', 'right']} style={tabHeaderStyles.safeArea}>
+        <View style={tabHeaderStyles.header}>
+          <View style={styles.landingSpacer} />
+          <View ref={targetRef} style={headerLogoBox(HeaderLogoSize.page)} />
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+
+function measure(view: ViewHandle | null) {
+  return new Promise<Box | null>((resolve) => {
+    if (!view) return resolve(null);
+    view.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+// How far the logo has to move, and how much to shrink, to cover the landing spot. Both boxes
+// hold the same image at the same aspect ratio, so matching widths and centers is enough.
+async function measureFlight(logo: ViewHandle | null, target: ViewHandle | null): Promise<Flight> {
+  const [from, to] = await Promise.all([measure(logo), measure(target)]);
+  if (!from || !to || from.width === 0) return { x: 0, y: 0, scale: 1 };
+  return {
+    x: to.x + to.width / 2 - (from.x + from.width / 2),
+    y: to.y + to.height / 2 - (from.y + from.height / 2),
+    scale: to.width / from.width,
+  };
 }
 
 // Soft periwinkle and teal glows along the bottom edge, echoing the logo's pages. They drift
@@ -160,6 +265,23 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
     aspectRatio: LOGO_ASPECT_RATIO,
+    // Above the words, so it stays visible as it flies over them.
+    zIndex: 1,
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
+  },
+  words: {
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  landing: {
+    alignItems: 'center',
+    opacity: 0,
+  },
+  landingSpacer: {
+    flex: 1,
   },
   greeting: {
     fontSize: 28,
