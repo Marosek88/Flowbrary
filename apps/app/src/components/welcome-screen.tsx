@@ -51,17 +51,31 @@ type ViewHandle = ComponentRef<typeof View>;
 // every page's header, while the greeting and the glow fade out. The tab then fades in around it.
 export function WelcomeScreen() {
   const message = useSyncExternalStore(subscribe, getGreeting, getServerGreeting);
-  const { setWelcomeExit } = usePageTransition();
+  const { setWelcomeExit, isReturning, takeReturn } = usePageTransition();
 
   const logoRef = useRef<ViewHandle>(null);
   const targetRef = useRef<ViewHandle>(null);
   const flight = useSharedValue<Flight>({ x: 0, y: 0, scale: 1 });
-  const progress = useSharedValue(0);
+  // 0 is the welcome screen as it rests; 1 is the logo in the header corner with the rest gone.
+  // Coming back from a page (its header logo was tapped), it starts at 1 and plays back to 0.
+  const progress = useSharedValue(isReturning() ? 1 : 0);
+  // Hides the logo until its corner position is measured, on a trip back to a fresh screen.
+  const logoShown = useSharedValue(isReturning() ? 0 : 1);
 
   // Ready on every visit (the tab keeps this screen mounted), and gone while elsewhere.
   useFocusEffect(
     useCallback(() => {
-      progress.set(0);
+      if (takeReturn()) {
+        progress.set(1);
+        measureFlight(logoRef.current, targetRef.current).then((measured) => {
+          flight.set(measured);
+          logoShown.set(1);
+          progress.set(withTiming(0, flyTiming));
+        });
+      } else {
+        progress.set(0);
+        logoShown.set(1);
+      }
       setWelcomeExit(
         () =>
           new Promise<void>((resolve) => {
@@ -76,13 +90,14 @@ export function WelcomeScreen() {
           }),
       );
       return () => setWelcomeExit(null);
-    }, [flight, progress, setWelcomeExit]),
+    }, [flight, logoShown, progress, setWelcomeExit, takeReturn]),
   );
 
   const logoStyle = useAnimatedStyle(() => {
     const p = progress.get();
     const { x, y, scale } = flight.get();
     return {
+      opacity: logoShown.get(),
       transform: [
         { translateX: x * p },
         { translateY: y * p },
@@ -102,14 +117,17 @@ export function WelcomeScreen() {
       </Animated.View>
       <LandingSpot targetRef={targetRef} />
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-        <Animated.View ref={logoRef} style={[styles.logo, logoStyle]}>
-          <Image
-            source={require('@/assets/images/brand/flowbrary-logo.png')}
-            style={styles.logoImage}
-            contentFit="contain"
-            accessibilityLabel="Flowbrary"
-          />
-        </Animated.View>
+        {/* Measured on the still outer box, so a logo already in flight measures true. */}
+        <View ref={logoRef} style={styles.logo}>
+          <Animated.View style={[styles.logoImage, logoStyle]}>
+            <Image
+              source={require('@/assets/images/brand/flowbrary-logo.png')}
+              style={styles.logoImage}
+              contentFit="contain"
+              accessibilityLabel="Flowbrary"
+            />
+          </Animated.View>
+        </View>
         <Animated.View style={[styles.words, restStyle]}>
           <ThemedText accessibilityRole="header" style={styles.greeting}>
             {message}

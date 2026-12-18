@@ -18,12 +18,20 @@ type PageTransition = {
   switchTab: (go: () => void) => void;
   /** A tab page calls this when it is on screen; the waiting fade-in starts then. */
   pageArrived: () => void;
+  /** From any page back to the welcome screen: the page fades out, then `go` is called and the
+   * welcome screen plays its exit in reverse (the logo flies back from the corner). */
+  goHome: (go: () => void) => void;
+  /** True while a trip back home is on its way; the welcome screen starts from the corner then. */
+  isReturning: () => boolean;
+  /** The welcome screen takes the trip over: clears the flag, and puts the pages back to visible. */
+  takeReturn: () => boolean;
 };
 
 const PageTransitionContext = createContext<PageTransition | null>(null);
 
 const fadeIn = { duration: 320 };
 const quickOut = { duration: 110, easing: Easing.in(Easing.quad) };
+const homeOut = { duration: 220, easing: Easing.in(Easing.quad) };
 const quickIn = { duration: 200, easing: Easing.out(Easing.quad) };
 
 // Coordinates moving between pages. From the welcome screen, it flies its logo into the header
@@ -33,6 +41,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const pageOpacity = useSharedValue(1);
   const exitRef = useRef<WelcomeExit | null>(null);
   const busyRef = useRef(false);
+  const returningRef = useRef(false);
   // Set while the next page is on its way. The fade-in starts when that page reports it is on
   // screen, so a page that takes a moment to load (on web, its code is fetched on first visit)
   // still fades in visibly instead of finishing its fade before it appears.
@@ -48,6 +57,11 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       waitingRef.current = null;
       clearTimeout(waiting.fallback);
       pageOpacity.set(withTiming(1, waiting.timing));
+    };
+    const leaveForHome = (go: () => void) => {
+      returningRef.current = true;
+      busyRef.current = false;
+      go();
     };
     const awaitPage = (timing: typeof fadeIn) => {
       pageOpacity.set(0);
@@ -87,6 +101,23 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       // Waits a frame so the page has been drawn once before it starts to appear.
       pageArrived: () => {
         requestAnimationFrame(arrive);
+      },
+      goHome: (go) => {
+        if (busyRef.current) return;
+        busyRef.current = true;
+        pageOpacity.set(
+          withTiming(0, homeOut, (finished) => {
+            if (finished) scheduleOnRN(leaveForHome, go);
+          }),
+        );
+      },
+      isReturning: () => returningRef.current,
+      takeReturn: () => {
+        const returning = returningRef.current;
+        returningRef.current = false;
+        // The pages are hidden behind the welcome screen by now; ready for the next arrival.
+        pageOpacity.set(1);
+        return returning;
       },
     };
   }, [pageOpacity]);

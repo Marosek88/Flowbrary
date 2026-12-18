@@ -97,8 +97,10 @@ export default function NotesScreen() {
 }
 
 const styles = StyleSheet.create({
+  // Neither grow nor shrink: with a long list below (All), the row was squeezed and cut its chips.
   filterRow: {
     flexGrow: 0,
+    flexShrink: 0,
   },
   filters: {
     gap: Spacing.two - Spacing.half,
