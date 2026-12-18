@@ -1,4 +1,4 @@
-import { usePathname } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -12,10 +12,19 @@ import { ThemedView } from './themed-view';
 import { TabInfo, type TabName } from '@/constants/tabs';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { PageTransitionProvider, usePageTransition } from '@/lib/page-transition';
 
 // Our own bar on every platform: system tab bars have no raised center button and always need
 // one tab selected, which the welcome screen at / does not have. See docs/decisions/0004.
 export default function AppTabs() {
+  return (
+    <PageTransitionProvider>
+      <AppTabsContent />
+    </PageTransitionProvider>
+  );
+}
+
+function AppTabsContent() {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const pathname = usePathname();
@@ -87,13 +96,24 @@ function BarTab({ name }: { name: TabName }) {
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
   Pick<ComponentProps<typeof Pressable>, 'ref'> & { tab: TabName };
 
-function TabButton({ tab, isFocused, ...props }: TabButtonProps) {
+function TabButton({ tab, isFocused, onPress, ...props }: TabButtonProps) {
   const theme = useTheme();
+  const { leaveWelcome, switchTab } = usePageTransition();
+  const router = useRouter();
   const { label, icon: Icon } = TabInfo[tab];
 
   return (
     <Pressable
       {...props}
+      // From the welcome screen its exit animation plays first; between tabs the page cross-fades.
+      // Tapping the tab you are on works as usual (for example back to the top of Library).
+      // When animating, the press is stopped (on web it is a link) and the tab opens afterwards.
+      onPress={(event) => {
+        if (isFocused) return onPress?.(event);
+        event.preventDefault();
+        const go = () => router.navigate(`/${tab}`);
+        if (!leaveWelcome(go)) switchTab(go);
+      }}
       role="tab"
       aria-selected={!!isFocused}
       style={({ pressed }) => [
