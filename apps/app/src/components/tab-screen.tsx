@@ -4,13 +4,13 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HeaderLogo } from './header-logo';
+import { headerLogoSpace, tabHeaderStyles } from './header-logo';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { TabInfo, type TabName } from '@/constants/tabs';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { usePageTransition } from '@/lib/page-transition';
 
@@ -21,8 +21,8 @@ type TabScreenProps = {
   children: ReactNode;
 };
 
-// The top level page of a tab: its icon and title at the top left, the logo at the top right,
-// content below in a centered column. The tab bar takes care of the bottom safe area. Arriving
+// The top level page of a tab: its icon and title at the top left, room for the logo at the top
+// right, content below in a centered column. The tab bar takes care of the bottom safe area. Arriving
 // from the welcome screen, everything but the logo fades in (src/lib/page-transition.tsx).
 export function TabScreen({ tab, subtitle, children }: TabScreenProps) {
   const theme = useTheme();
@@ -41,7 +41,8 @@ export function TabScreen({ tab, subtitle, children }: TabScreenProps) {
               {title}
             </ThemedText>
           </Animated.View>
-          <HeaderLogo />
+          {/* Room for the logo, which sits above every page (see header-logo.tsx). */}
+          <View style={styles.logoSpace} />
         </View>
         <Animated.View style={[styles.content, fade]}>
           {subtitle && (
@@ -56,26 +57,6 @@ export function TabScreen({ tab, subtitle, children }: TabScreenProps) {
   );
 }
 
-/** The page frame and header row, shared with the welcome screen so its logo lands exactly here. */
-export const tabHeaderStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  safeArea: {
-    flex: 1,
-    width: '100%',
-    maxWidth: MaxContentWidth,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.three,
-    paddingBottom: Spacing.two,
-  },
-});
 
 const styles = StyleSheet.create({
   titleGroup: {
@@ -86,6 +67,9 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  logoSpace: {
+    width: headerLogoSpace,
   },
   title: {
     fontSize: 28,

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionPanel } from './action-panel';
+import { HeaderLogo } from './header-logo';
 import { MagicButton } from './magic-button';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -45,6 +46,7 @@ function AppTabsContent() {
       {/* The panel covers the page but not the bar, so the bar stays usable while it is open. */}
       <View style={styles.page}>
         <TabSlot style={styles.slot} />
+        <HeaderLogo />
         {panelMounted && (
           <ActionPanel
             open={panelOpen}

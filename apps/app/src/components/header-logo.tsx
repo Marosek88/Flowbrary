@@ -1,66 +1,101 @@
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { usePathname, useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { usePageTransition } from '@/lib/page-transition';
 
 // The logo file is 1536 x 1024 with a #FEFEFE background, and the artwork fills about the middle
-// 69% of it. These sizes give a box whose artwork matches the page title's height, with negative
-// margins so the empty edges of the image don't push the header taller or away from the edge.
+// 69% of it. This box's artwork matches a tab page title's height, with negative margins so the
+// empty edges of the image don't push the header taller or away from the edge.
 const ASPECT = 1536 / 1024;
 const ARTWORK_SHARE = 0.69;
+const HEIGHT = 52;
+const WIDTH = HEIGHT * ASPECT;
 
-export const HeaderLogoSize = {
-  /** Next to a tab page's title (28 / 36 type). */
-  page: 52,
-  /** In a stack page's header (rooms and containers). */
-  stack: 42,
-} as const;
-
-/** The box a header logo occupies, shared with the welcome screen's flight to the corner. */
-export function headerLogoBox(height: number) {
-  const width = height * ASPECT;
-  const spare = (height - height * ARTWORK_SHARE) / 2;
-  return {
-    width,
-    height,
-    marginVertical: -spare,
-    // The image's own right margin, so the artwork lines up with the page's content edge.
-    marginRight: -width * (238 / 1536),
-  };
-}
-
-type HeaderLogoProps = {
-  height?: number;
+/** The box the header logo occupies, shared with the welcome screen's flight to the corner. */
+export const headerLogoBox = {
+  width: WIDTH,
+  height: HEIGHT,
+  marginVertical: -(HEIGHT - HEIGHT * ARTWORK_SHARE) / 2,
+  // The image's own right margin, so the artwork lines up with the page's content edge.
+  marginRight: -WIDTH * (238 / 1536),
 };
 
-// The Flowbrary logo in the top right corner of every page except the welcome screen. Tapping it
+/** How much room to leave for the logo at the right of a header (a tab page's or a room's). */
+export const headerLogoSpace = headerLogoBox.width + headerLogoBox.marginRight;
+
+// The Flowbrary logo in the top right corner of every page except the welcome screen. It is one
+// logo above all the pages, not part of each page, so it never moves or changes size between them
+// (a room's header is laid out differently from a tab page's). Pages leave room for it. Tapping it
 // goes back to the welcome screen, with the logo flying back to the middle.
-export function HeaderLogo({ height = HeaderLogoSize.page }: HeaderLogoProps) {
+export function HeaderLogo() {
   const router = useRouter();
+  const pathname = usePathname();
   const { goHome } = usePageTransition();
 
+  // The welcome screen has its own logo, which flies to and from this spot.
+  if (pathname === '/') return null;
+
   return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel="Flowbrary home"
-      onPress={(event) => {
-        // On web this is a link-like element; the trip home is ours to run.
-        event.preventDefault();
-        goHome(() => router.navigate('/'));
-      }}
-      style={({ pressed }) => [headerLogoBox(height), pressed && styles.pressed]}>
-      <Image
-        source={require('@/assets/images/brand/flowbrary-logo.png')}
-        style={styles.image}
-        contentFit="contain"
-        accessible={false}
-      />
-    </Pressable>
+    <View style={[StyleSheet.absoluteFill, styles.layer]} pointerEvents="box-none">
+      <SafeAreaView
+        edges={['top', 'left', 'right']}
+        style={tabHeaderStyles.safeArea}
+        pointerEvents="box-none">
+        <View style={tabHeaderStyles.header} pointerEvents="box-none">
+          <View style={styles.spacer} pointerEvents="none" />
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Flowbrary home"
+            onPress={(event) => {
+              // On web this is a link-like element; the trip home is ours to run.
+              event.preventDefault();
+              goHome(() => router.navigate('/'));
+            }}
+            style={({ pressed }) => [headerLogoBox, pressed && styles.pressed]}>
+            <Image
+              source={require('@/assets/images/brand/flowbrary-logo.png')}
+              style={styles.image}
+              contentFit="contain"
+              accessible={false}
+            />
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
+/** The page frame and header row, shared by tab pages, this logo and the welcome screen's landing spot. */
+export const tabHeaderStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  safeArea: {
+    flex: 1,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.two,
+  },
+});
+
 const styles = StyleSheet.create({
+  layer: {
+    alignItems: 'center',
+  },
+  spacer: {
+    flex: 1,
+  },
   image: {
     width: '100%',
     height: '100%',

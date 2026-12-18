@@ -21,8 +21,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
-import { HeaderLogoSize, headerLogoBox } from '@/components/header-logo';
-import { tabHeaderStyles } from '@/components/tab-screen';
+import { headerLogoBox, tabHeaderStyles } from '@/components/header-logo';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -149,7 +148,7 @@ function LandingSpot({ targetRef }: { targetRef: RefObject<ViewHandle | null> })
       <SafeAreaView edges={['top', 'left', 'right']} style={tabHeaderStyles.safeArea}>
         <View style={tabHeaderStyles.header}>
           <View style={styles.landingSpacer} />
-          <View ref={targetRef} style={headerLogoBox(HeaderLogoSize.page)} />
+          <View ref={targetRef} style={headerLogoBox} />
         </View>
       </SafeAreaView>
     </View>
