@@ -35,5 +35,6 @@ backend is planned as AWS serverless with Amazon Bedrock.
 - Hosting for the portfolio and web app: S3 + CloudFront via CDK (fits the AWS showcase) vs. a managed host.
 - CI/CD: GitHub Actions for lint/typecheck, portfolio deploy, EAS builds.
 - Auth for the app (Cognito?) and where notes/items are stored (DynamoDB + S3 for images?). Auth: answered by 0006
-  (Firebase Authentication). Backend confirmed as AWS in 0005; storage still open.
+  (Firebase Authentication). Backend confirmed as AWS in 0005; storage answered by
+  0008 (DynamoDB and S3).
 - Domain name.
