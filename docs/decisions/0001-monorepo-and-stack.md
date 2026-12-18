@@ -15,7 +15,7 @@ backend is planned as AWS serverless with Amazon Bedrock.
   routing shared across all three. Web export is `static` so it can be hosted on S3 + CloudFront like the portfolio.
 - **Portfolio: Astro, static output.** *(Superseded by 0002: Next.js with static export.)* Content-first, ships almost no JavaScript, and its content collections read
   the daily build-log Markdown straight from `devlog/daily/`, so the log is published by just committing it.
-- **Infra (planned): AWS CDK in TypeScript**, so the whole stack is one language.
+- **Infra (planned): AWS CDK in TypeScript**, so the whole stack is one language. Changed to CDK in Python by 0009.
 
 ## Alternatives considered
 - **Flutter** - strong cross-platform story, but Dart splits the codebase from a TypeScript backend/infra and its
@@ -24,8 +24,8 @@ backend is planned as AWS serverless with Amazon Bedrock.
 - **Next.js for the portfolio** - fine, but heavier than a mostly static content site needs.
 - **pnpm / Turborepo** - nicer at scale; npm workspaces are enough for two apps and avoid extra tooling. Revisit if
   build times or shared packages grow.
-- **SST / Serverless Framework / Terraform** for infra - CDK chosen as AWS-native and TypeScript; to be confirmed in
-  its own ADR when the backend starts.
+- **SST / Serverless Framework / Terraform** for infra - CDK chosen as AWS-native and TypeScript; confirmed as CDK,
+  in Python, by 0009.
 
 ## Consequences
 - Expo APIs change every SDK; `apps/app/AGENTS.md` tells agents to check versioned docs instead of memory.

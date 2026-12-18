@@ -19,7 +19,7 @@ recognition, AI answers) and periodic sync.
   model choice and limits live in one place.
 - **Cloudflare stays the static host for now** (ADR 0003). It's there to have something live to click on. Moving the
   static sites to AWS too, to have everything in one place, is open for later.
-- Infra as code with AWS CDK in TypeScript, as planned in 0001.
+- Infra as code with AWS CDK, in Python (ADR 0009).
 
 ## Alternatives considered
 - **Cloudflare for the backend too (Workers, D1, R2)** - one vendor and one deploy pipeline, but no Bedrock. AI would

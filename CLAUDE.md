@@ -26,8 +26,10 @@ confidence-scored identification, barcode fallback) before starting new feature 
 |---|---|
 | App | Expo SDK 58 + Expo Router (React Native 0.88, React 19, TypeScript), web via react-native-web |
 | Portfolio | Next.js 16 (App Router, static export), Tailwind CSS 4, Motion; reads `devlog/daily/*.md` at build time |
-| Backend (planned) | AWS serverless: API Gateway + Lambda, infra as code with AWS CDK (TypeScript) in `infra/` |
-| AI (planned) | Amazon Bedrock |
+| Backend (planned) | AWS serverless: Lambda (Python), DynamoDB, S3; infra as code with AWS CDK (Python) in `infra/` (ADRs 0005-0009) |
+| AI (planned) | Amazon Bedrock, through one AI gateway Lambda |
+| Sign-in (planned) | Firebase Authentication: Google, Apple, email (ADR 0006) |
+| Device data (planned) | `expo-sqlite` as a cache and outbox; the AWS database is the source of truth (ADR 0007) |
 | Repo | npm workspaces monorepo, GitHub `Marosek88/Flowbrary` |
 | Tracking | Jira project `FLO`, Confluence space `FLO` (site sweettownstudios.atlassian.net) |
 
@@ -36,7 +38,7 @@ confidence-scored identification, barcode fallback) before starting new feature 
 ```
 apps/app/          Expo app (routes in src/app/) - read apps/app/AGENTS.md before touching Expo APIs
 apps/portfolio/    Next.js site - read apps/portfolio/AGENTS.md before touching Next.js APIs
-infra/             AWS CDK (not yet scaffolded)
+infra/             AWS CDK in Python (not yet scaffolded)
 devlog/raw/        prompts and replies from sessions on this computer (gitignored, not used by /devlog)
 devlog/daily/      daily summaries, published on the portfolio
 docs/decisions/    ADRs, numbered: 0001-short-title.md
