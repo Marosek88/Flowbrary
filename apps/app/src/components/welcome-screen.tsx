@@ -1,6 +1,14 @@
 import { Image } from 'expo-image';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
@@ -46,25 +54,72 @@ export function WelcomeScreen() {
   );
 }
 
-// Soft periwinkle and teal glows along the bottom edge, echoing the logo's pages.
+// Soft periwinkle and teal glows along the bottom edge, echoing the logo's pages. They drift
+// slowly in opposite directions and breathe a little, so the two colors seem to flow into each
+// other. Reanimated follows the system's reduce-motion setting.
 function ColorWashes() {
   return (
     <View style={styles.washes} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 400 220" preserveAspectRatio="none">
+      <Glow
+        id="wash-left"
+        color={Brand.periwinkle}
+        opacity={0.28}
+        ellipse={{ cx: 210, cy: 200, rx: 200, ry: 120 }}
+        drift={40}
+        duration={6000}
+      />
+      <Glow
+        id="wash-right"
+        color={Brand.teal}
+        opacity={0.3}
+        ellipse={{ cx: 440, cy: 190, rx: 210, ry: 130 }}
+        drift={-50}
+        duration={8000}
+      />
+    </View>
+  );
+}
+
+type GlowProps = {
+  id: string;
+  color: string;
+  opacity: number;
+  /** In the glow's 640 x 220 box, which is 1.6 times the screen's width and centered on it. */
+  ellipse: { cx: number; cy: number; rx: number; ry: number };
+  /** How far it drifts sideways, in points; the sign sets which way it goes first. */
+  drift: number;
+  /** One sweep in milliseconds; it then sweeps back. */
+  duration: number;
+};
+
+function Glow({ id, color, opacity, ellipse, drift, duration }: GlowProps) {
+  const phase = useSharedValue(0);
+
+  useEffect(() => {
+    phase.set(
+      withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true),
+    );
+  }, [phase, duration]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(phase.get(), [0, 1], [0.75, 1]),
+    transform: [{ translateX: interpolate(phase.get(), [0, 1], [-drift / 2, drift / 2]) }],
+  }));
+
+  // The box is wider than the screen so the glow's soft edges never show a straight cut-off
+  // while it drifts.
+  return (
+    <Animated.View style={[styles.glow, style]}>
+      <Svg width="100%" height="100%" viewBox="0 0 640 220" preserveAspectRatio="none">
         <Defs>
-          <RadialGradient id="wash-left" cx="0.5" cy="0.5" r="0.5">
-            <Stop offset="0" stopColor={Brand.periwinkle} stopOpacity="0.28" />
-            <Stop offset="1" stopColor={Brand.periwinkle} stopOpacity="0" />
-          </RadialGradient>
-          <RadialGradient id="wash-right" cx="0.5" cy="0.5" r="0.5">
-            <Stop offset="0" stopColor={Brand.teal} stopOpacity="0.3" />
-            <Stop offset="1" stopColor={Brand.teal} stopOpacity="0" />
+          <RadialGradient id={id} cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor={color} stopOpacity={opacity} />
+            <Stop offset="1" stopColor={color} stopOpacity="0" />
           </RadialGradient>
         </Defs>
-        <Ellipse cx="90" cy="200" rx="200" ry="120" fill="url(#wash-left)" />
-        <Ellipse cx="320" cy="190" rx="210" ry="130" fill="url(#wash-right)" />
+        <Ellipse {...ellipse} fill={`url(#${id})`} />
       </Svg>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -82,6 +137,14 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: 220,
+    overflow: 'hidden',
+  },
+  glow: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: '-30%',
+    width: '160%',
   },
   safeArea: {
     flex: 1,
