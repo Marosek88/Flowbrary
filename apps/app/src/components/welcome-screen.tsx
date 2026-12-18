@@ -63,17 +63,17 @@ function ColorWashes() {
       <Glow
         id="wash-left"
         color={Brand.periwinkle}
-        opacity={0.28}
+        opacity={0.4}
         ellipse={{ cx: 210, cy: 200, rx: 200, ry: 120 }}
-        drift={40}
+        drift={140}
         duration={6000}
       />
       <Glow
         id="wash-right"
         color={Brand.teal}
-        opacity={0.3}
+        opacity={0.42}
         ellipse={{ cx: 440, cy: 190, rx: 210, ry: 130 }}
-        drift={-50}
+        drift={-160}
         duration={8000}
       />
     </View>
@@ -102,7 +102,7 @@ function Glow({ id, color, opacity, ellipse, drift, duration }: GlowProps) {
   }, [phase, duration]);
 
   const style = useAnimatedStyle(() => ({
-    opacity: interpolate(phase.get(), [0, 1], [0.75, 1]),
+    opacity: interpolate(phase.get(), [0, 1], [0.5, 1]),
     transform: [{ translateX: interpolate(phase.get(), [0, 1], [-drift / 2, drift / 2]) }],
   }));
 
