@@ -1,0 +1,6 @@
+# Cloudflare rewrites (status 200: the address stays as typed). The static export has one template
+# page per dynamic route, written with the parameter's name in brackets; rooms and containers are
+# the user's own data, so there is no page per room. These serve the template for any id, and the
+# app reads the real id from the address once it loads. Container rule first: more specific.
+/library/room/:roomId/container/:containerId  /library/room/[roomId]/container/[containerId]  200
+/library/room/:roomId  /library/room/[roomId]  200
