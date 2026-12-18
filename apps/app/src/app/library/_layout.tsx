@@ -5,6 +5,10 @@ import { headerLogoSpace } from '@/components/header-logo';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
+// Library's list sits under every room and container, so a page opened from its address (a
+// bookmark, a reload) still has a way back.
+export const unstable_settings = { anchor: 'index' };
+
 export default function LibraryLayout() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
