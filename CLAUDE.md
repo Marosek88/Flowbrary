@@ -38,7 +38,7 @@ confidence-scored identification, barcode fallback) before starting new feature 
 ```
 apps/app/          Expo app (routes in src/app/) - read apps/app/AGENTS.md before touching Expo APIs
 apps/portfolio/    Next.js site - read apps/portfolio/AGENTS.md before touching Next.js APIs
-infra/             AWS CDK in Python (not yet scaffolded)
+infra/             AWS CDK in Python: data stack and (empty) app stack - see infra/README.md
 devlog/raw/        prompts and replies from sessions on this computer (gitignored, not used by /devlog)
 devlog/daily/      daily summaries, published on the portfolio
 docs/decisions/    ADRs, numbered: 0001-short-title.md

@@ -26,3 +26,9 @@ cdk.out/
 # Wrangler (Cloudflare Workers)
 .wrangler/
 .dev.vars*
+
+# Python (infra)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
