@@ -26,8 +26,9 @@ CI runs the same checks on every pull request that touches `infra/`.
 
 ## Deploy
 
-By hand for now. The account and region come from the AWS profile, so nothing about them is stored here. Use `npx` with
-the version below: a globally installed `cdk` may be too old for the library.
+By hand for now, to the studio's AWS account in Stockholm, `eu-north-1` (ADR 0011). The account and region come from the
+AWS profile, so the account id is not stored here. Use `npx` with the version below: a globally installed `cdk` may be
+too old for the library.
 
 ```bash
 npx aws-cdk@2.1151.0 diff FlowbraryData --profile <profile>
