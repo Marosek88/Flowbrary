@@ -1,7 +1,7 @@
 # 0007 - SQLite on the device as a cache and outbox, AWS as the source of truth
 
 - **Date:** 2026-12-18
-- **Status:** accepted
+- **Status:** accepted; conflict rule replaced by 0013
 - **Jira:** FLO-14
 
 ## Context
