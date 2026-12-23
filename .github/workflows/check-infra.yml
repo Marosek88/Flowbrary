@@ -2,10 +2,12 @@ name: Check infra
 
 # Lint and tests for the CDK app in infra/ (Python), which `npm run check` does not cover.
 # Nothing here talks to AWS: deploys are done by hand, see infra/README.md.
+#
+# Runs on every pull request, not only those that touch infra/: a required check that is skipped by a
+# path filter never reports, and would block the merge for good (FLO-2).
 
 on:
   pull_request:
-    paths: ["infra/**", ".github/workflows/check-infra.yml"]
   push:
     branches: [main]
     paths: ["infra/**", ".github/workflows/check-infra.yml"]
@@ -14,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  infra:
     runs-on: ubuntu-latest
     defaults:
       run:

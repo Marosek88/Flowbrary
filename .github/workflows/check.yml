@@ -1,0 +1,29 @@
+name: Check app and portfolio
+
+# Typecheck and lint for apps/app and apps/portfolio (`npm run check`) on every pull request.
+# infra/ (Python) has its own workflow, check-infra.yml.
+#
+# The job name is what branch protection on dev and main requires (FLO-2): renaming it here means
+# changing it there too.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app-and-portfolio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check

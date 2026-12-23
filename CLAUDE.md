@@ -99,7 +99,7 @@ npm run app                 # Expo dev server (press w / i / a)
 npm run app:web             # app in the browser
 npm run portfolio           # portfolio dev server
 npm run build:portfolio     # static build to apps/portfolio/out
-npm run check               # typecheck app, typecheck + lint portfolio
+npm run check               # typecheck + lint, app and portfolio
 ```
 
 ## Status
@@ -117,7 +117,7 @@ from all devices land on the same day's page, and summarizing 2026-12-16.
 Hosting is Cloudflare Workers Static Assets (ADR 0003), deployed by `.github/workflows/deploy-cloudflare.yml`.
 Since FLO-25 (2026-12-23): a push to `dev` deploys the app to `flowbrary-app-dev`; a version tag on `main` deploys
 it to `flowbrary-app` (prod); a push to `main` deploys the portfolio, `flowbrary-portfolio`, which has no dev copy.
-FLO-2 is now only PR checks and branch protection; FLO-36 is the mobile release builds.
+FLO-2 is PR checks (`check.yml`, `check-infra.yml`, on every pull request) and branch protection; FLO-36 is the mobile release builds.
 
 FLO-16 (CDK app and data stack) moved to In Progress (2026-12-19): the data stack (DynamoDB table and photo bucket) is
 deployed by hand to the studio's AWS account in Stockholm, AWS profile `flowbrary`. Still open: merging the branch, which

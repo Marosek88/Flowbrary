@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "npx serve out",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit && eslint"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
