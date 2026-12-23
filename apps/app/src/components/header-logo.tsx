@@ -3,6 +3,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StageBadge } from '@/components/stage-badge';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { usePageTransition } from '@/lib/page-transition';
 
@@ -46,6 +47,7 @@ export function HeaderLogo() {
         pointerEvents="box-none">
         <View style={tabHeaderStyles.header} pointerEvents="box-none">
           <View style={styles.spacer} pointerEvents="none" />
+          <StageBadge />
           <Pressable
             accessibilityRole="link"
             accessibilityLabel="Flowbrary home"
