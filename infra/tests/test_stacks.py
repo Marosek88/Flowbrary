@@ -11,30 +11,47 @@ def data() -> Template:
     return Template.from_stack(DataStack(cdk.App(), "Data"))
 
 
-def test_table_keys_and_changes_index(data: Template) -> None:
+def test_table_keys_and_local_indexes(data: Template) -> None:
     data.has_resource_properties(
         "AWS::DynamoDB::Table",
         {
             "KeySchema": [
-                {"AttributeName": "userId", "KeyType": "HASH"},
+                {"AttributeName": "pk", "KeyType": "HASH"},
                 {"AttributeName": "sk", "KeyType": "RANGE"},
             ],
             "AttributeDefinitions": Match.array_with(
-                [{"AttributeName": "version", "AttributeType": "N"}]
+                [
+                    {"AttributeName": "v", "AttributeType": "N"},
+                    {"AttributeName": "hk", "AttributeType": "S"},
+                ]
             ),
-            "GlobalSecondaryIndexes": [
+            "LocalSecondaryIndexes": [
                 {
                     "IndexName": "changes",
                     "KeySchema": [
-                        {"AttributeName": "userId", "KeyType": "HASH"},
-                        {"AttributeName": "version", "KeyType": "RANGE"},
+                        {"AttributeName": "pk", "KeyType": "HASH"},
+                        {"AttributeName": "v", "KeyType": "RANGE"},
                     ],
                     "Projection": {"ProjectionType": "ALL"},
-                }
+                },
+                {
+                    "IndexName": "history",
+                    "KeySchema": [
+                        {"AttributeName": "pk", "KeyType": "HASH"},
+                        {"AttributeName": "hk", "KeyType": "RANGE"},
+                    ],
+                    "Projection": {"ProjectionType": "ALL"},
+                },
             ],
             "BillingMode": "PAY_PER_REQUEST",
         },
     )
+
+
+def test_table_has_no_global_index(data: Template) -> None:
+    # A global index can lag behind the table and make a device miss a change (ADR 0015).
+    table = next(iter(data.find_resources("AWS::DynamoDB::Table").values()))
+    assert "GlobalSecondaryIndexes" not in table["Properties"]
 
 
 def test_table_is_protected(data: Template) -> None:
@@ -70,6 +87,23 @@ def test_bucket_is_retained_private_and_encrypted(data: Template) -> None:
                     ]
                 },
             },
+        },
+    )
+
+
+def test_bucket_expires_identification_photos(data: Template) -> None:
+    data.has_resource_properties(
+        "AWS::S3::Bucket",
+        {
+            "LifecycleConfiguration": {
+                "Rules": Match.array_with(
+                    [
+                        Match.object_like(
+                            {"Prefix": "tmp/", "ExpirationInDays": 7, "Status": "Enabled"}
+                        )
+                    ]
+                )
+            }
         },
     )
 
