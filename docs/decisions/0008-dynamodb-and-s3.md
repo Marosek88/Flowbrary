@@ -1,7 +1,7 @@
 # 0008 - DynamoDB for data, S3 for photos
 
 - **Date:** 2026-12-18
-- **Status:** accepted
+- **Status:** accepted; keys refined by 0012 and 0015
 - **Jira:** FLO-14
 
 ## Context
