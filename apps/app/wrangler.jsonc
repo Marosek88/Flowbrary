@@ -11,5 +11,19 @@
 	},
 	"observability": {
 		"enabled": true
+	},
+	// Two stages (FLO-25). The top level is prod: flowbrary-app, deployed by a version tag on main.
+	// `wrangler deploy --env dev` deploys the dev Worker, flowbrary-app-dev, on every merge into dev.
+	"env": {
+		"dev": {
+			"name": "flowbrary-app-dev",
+			"assets": {
+				"directory": "./dist",
+				"not_found_handling": "404-page"
+			},
+			"observability": {
+				"enabled": true
+			}
+		}
 	}
 }

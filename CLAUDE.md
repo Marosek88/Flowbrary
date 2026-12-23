@@ -53,6 +53,8 @@ docs/decisions/    ADRs, numbered: 0001-short-title.md
   `npx expo install <pkg>` (never plain `npm install`) inside `apps/app`.
 - **Jira first.** Each piece of work has a `FLO-<n>` ticket. Branch `FLO-<n>-short-slug`, and put the key at the
   start of each commit subject: `FLO-12: add notes list screen`.
+- **Branch from `dev`, merge into `dev`** (FLO-25). `dev` is GitHub's default branch and deploys the dev stage.
+  `main` is prod: it only changes when Marek releases, by merging `dev` into `main` and tagging `main` (`v1.0.3`).
 - **Decisions get an ADR.** Any choice a reviewer might ask "why?" about (a library, a service, a trade-off) gets
   a short file in `docs/decisions/` using `docs/decisions/0000-template.md`. Then mirror the one-line outcome on the
   Confluence page **Architecture & Decisions** (id `5767169`).
@@ -112,12 +114,10 @@ FLO-5 (per-action build log) moved to In Progress (2026-12-17): the logging rule
 every chat, typed or voice, not just this repo's hooks. Still open before it can be called done: confirming entries
 from all devices land on the same day's page, and summarizing 2026-12-16.
 
-FLO-2 (CI/CD) moved to In Progress (2026-12-17): hosting decided as Cloudflare Workers Static Assets instead of the
-originally-proposed AWS S3 + CloudFront, see `docs/decisions/0003-hosting-on-cloudflare-workers.md`. Both
-`flowbrary-portfolio` and `flowbrary-app` exist on Cloudflare and are reachable now with a placeholder page;
-`.github/workflows/deploy-cloudflare.yml` builds and deploys both on push to `main` once two repo secrets
-(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) are added - that step needs Marek's own Cloudflare account access
-and isn't done yet.
+Hosting is Cloudflare Workers Static Assets (ADR 0003), deployed by `.github/workflows/deploy-cloudflare.yml`.
+Since FLO-25 (2026-12-23): a push to `dev` deploys the app to `flowbrary-app-dev`; a version tag on `main` deploys
+it to `flowbrary-app` (prod); a push to `main` deploys the portfolio, `flowbrary-portfolio`, which has no dev copy.
+FLO-2 is now only PR checks and branch protection; FLO-36 is the mobile release builds.
 
 FLO-16 (CDK app and data stack) moved to In Progress (2026-12-19): the data stack (DynamoDB table and photo bucket) is
 deployed by hand to the studio's AWS account in Stockholm, AWS profile `flowbrary`. Still open: merging the branch, which

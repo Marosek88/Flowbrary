@@ -2,7 +2,8 @@
 
 - **Date:** 2026-12-17
 - **Status:** accepted (answers the hosting open question from 0001; supersedes the "S3 + CloudFront planned"
-  note in 0002)
+  note in 0002). The deploy triggers changed in 0016: the app now has a dev and a prod Worker, and prod deploys
+  on a version tag on `main`, not on every push.
 - **Jira:** FLO-2
 
 ## Context
