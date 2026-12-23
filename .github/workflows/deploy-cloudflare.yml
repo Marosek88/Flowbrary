@@ -53,7 +53,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Marks the build as dev: tab title, DEV badge, orange favicon (apps/app/src/lib/stage.ts).
       - run: npm run build:app:web
+        env:
+          EXPO_PUBLIC_STAGE: dev
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
