@@ -1,9 +1,11 @@
 """The stores that hold people's libraries. Kept apart from the code that uses them (ADR 0009)."""
 
-from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack
+from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack, Tags
 from aws_cdk import aws_dynamodb as dynamodb
 from aws_cdk import aws_s3 as s3
 from constructs import Construct
+
+from stacks.stages import check_stage
 
 CHANGES_INDEX = "changes"
 HISTORY_INDEX = "history"
@@ -14,8 +16,14 @@ TEMP_PHOTOS_DAYS = 7
 
 
 class DataStack(Stack):
-    def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
+    """One per stage (ADR 0016). Resource names are generated from the stack name, so they carry the
+    stage too (FlowbraryData-dev-Library..., flowbrarydata-prod-photos...) and the stages can't
+    share or touch each other's stores."""
+
+    def __init__(self, scope: Construct, construct_id: str, *, stage: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
+        self.stage = check_stage(stage)
+        Tags.of(self).add("stage", self.stage)
 
         # One table for every kind of record (docs/data-model.md, ADR 0015). pk is LIB#<libraryId>
         # for a shared library or USER#<userId> for one person's own data; sk is a kind prefix plus
