@@ -27,7 +27,7 @@ python3 -m venv .venv
 .venv/bin/pytest
 ```
 
-CI runs the same checks on every pull request that touches `infra/`.
+CI runs the same checks on every pull request.
 
 ## Deploy
 
