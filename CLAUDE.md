@@ -26,7 +26,7 @@ confidence-scored identification, barcode fallback) before starting new feature 
 |---|---|
 | App | Expo SDK 58 + Expo Router (React Native 0.88, React 19, TypeScript), web via react-native-web |
 | Portfolio | Next.js 16 (App Router, static export), Tailwind CSS 4, Motion; reads `devlog/daily/*.md` at build time |
-| Backend (planned) | AWS serverless: Lambda (Python), DynamoDB, S3; infra as code with AWS CDK (Python) in `infra/` (ADRs 0005-0009) |
+| Backend (planned) | AWS serverless: Lambda (Python), DynamoDB, S3; infra as code with AWS CDK (Python) in `infra/` (ADRs 0005-0009), in Stockholm `eu-north-1` (ADR 0011) |
 | AI (planned) | Amazon Bedrock, through one AI gateway Lambda |
 | Sign-in (planned) | Firebase Authentication: Google, Apple, email (ADR 0006) |
 | Device data (planned) | `expo-sqlite` as a cache and outbox; the AWS database is the source of truth (ADR 0007) |
@@ -38,7 +38,7 @@ confidence-scored identification, barcode fallback) before starting new feature 
 ```
 apps/app/          Expo app (routes in src/app/) - read apps/app/AGENTS.md before touching Expo APIs
 apps/portfolio/    Next.js site - read apps/portfolio/AGENTS.md before touching Next.js APIs
-infra/             AWS CDK in Python (not yet scaffolded)
+infra/             AWS CDK in Python: data stack and (empty) app stack - see infra/README.md
 devlog/raw/        prompts and replies from sessions on this computer (gitignored, not used by /devlog)
 devlog/daily/      daily summaries, published on the portfolio
 docs/decisions/    ADRs, numbered: 0001-short-title.md
@@ -118,3 +118,7 @@ originally-proposed AWS S3 + CloudFront, see `docs/decisions/0003-hosting-on-clo
 `.github/workflows/deploy-cloudflare.yml` builds and deploys both on push to `main` once two repo secrets
 (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) are added - that step needs Marek's own Cloudflare account access
 and isn't done yet.
+
+FLO-16 (CDK app and data stack) moved to In Progress (2026-12-19): the data stack (DynamoDB table and photo bucket) is
+deployed by hand to the studio's AWS account in Stockholm, AWS profile `flowbrary`. Still open: merging the branch, which
+is also the first run of the Python CI check.
