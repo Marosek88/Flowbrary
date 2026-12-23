@@ -29,7 +29,7 @@ and how books that are sold or given away are kept on record.
   the person wanted gone. Asking covers both.
 
 ## Consequences
-- A daily scheduled Lambda erases due items, found through a small global index on the erase date (FLO-33).
+- A daily scheduled Lambda erases due items, found through a small global index on the erase date (FLO-24).
 - Notes about an erased book survive with their stub (ADR 0012).
 - Adding a book to a container someone just deleted offers restore, another container, or unsorted; offline it
   is saved as unsorted and the app asks later.

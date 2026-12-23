@@ -311,7 +311,7 @@ tested with the stitching spike, FLO-7.
 
 **S3 layout:** `lib/<libraryId>/<pictureId>/<photoVersion>/<size>.jpg` for library pictures,
 `user/<userId>/...` for note photos, and `tmp/<userId>/...` for identification photos, which an S3 lifecycle
-rule deletes after 7 days. Thumbnail and full size share a key and version (FLO-32).
+rule deletes after 7 days. Thumbnail and full size share a key and version (FLO-22).
 
 ## 7. Archive, trash and erase
 
@@ -352,7 +352,7 @@ container, pick or create another, or keep the book as unsorted. Offline, the bo
 app asks once back online. The book is never lost.
 
 **The erase job** runs once a day as a scheduled Lambda. It finds due items through a small global index on
-the erase date, added when the trash is built (FLO-33).
+the erase date, added with the erase job (FLO-24).
 
 ## 8. The DynamoDB table
 
@@ -411,7 +411,7 @@ have `v`, and only history entries have `hk`.
 | 10 | Has a field changed since baseV? (clash check) | Query "history", `hk` between `<recordId>#<baseV+1>` and `<recordId>#<max>` |
 | 11 | My clashes waiting | Query `USER#me`, sk begins with `CLASH#` |
 | 12 | One record | GetItem |
-| 13 | Items due to be erased | Global index on the erase date, added with FLO-33 |
+| 13 | Items due to be erased | Global index on the erase date, added with FLO-24 |
 | 14 | AI gateway questions | Patterns 4 and 12 for now; new global indexes when the questions are known |
 
 ## 9. The device (SQLite)
@@ -495,19 +495,17 @@ CREATE TABLE clashes    (id TEXT PRIMARY KEY, library_id TEXT, record_id TEXT, f
 
 ## 10. What this changes elsewhere
 
+Applied to the Jira tickets on 2026-12-23. The tickets were joined on 2026-12-22, so several rows now point at
+the ticket that absorbed the original one (shown in brackets).
+
 | Ticket | Change |
 |---|---|
-| FLO-16 (CDK data stack) | Partition key `pk` (library or user) instead of `userId`. Replace the global "changes" index with two local indexes, "changes" (`v`) and "history" (`hk`). Local indexes need the table to be created again; it is deployed but empty. Add an S3 lifecycle rule deleting `tmp/` after 7 days. Update the tests. |
-| FLO-17 (API contract) | Push carries `baseV`, changed fields only, device time and op id. Pull returns records and a cursor per stream. Add clash, history, membership and sharing calls. |
-| FLO-18 (sign-in) | Create the person's own library at first sign-in. |
-| FLO-19 (authenticated API) | Check membership and role (pattern 2) on every library request. Viewers cannot push. |
-| FLO-20 (device cache) | One file per account, the tables in section 9, `library_id` everywhere, folded search, web fallback. |
-| FLO-21 (sync client) | Cursor per stream, batches of 49, merge repeated edits before sending, clash badge and list. |
-| FLO-22 (photo upload) | The S3 layout in section 6, upload state on the picture record, `tmp/` for identification photos. |
+| FLO-16 (CDK data stack, done) | Partition key `pk` (library or user) instead of `userId`. Two local indexes, "changes" (`v`) and "history" (`hk`), instead of the global "changes" index; the table was created again. S3 lifecycle rule deleting `tmp/` after 7 days. |
+| FLO-17 (accounts and protected API; was FLO-18 and FLO-19) | Create the person's own library at first sign-in. Check membership and role (pattern 2) on every library request; viewers cannot push. Push carries `baseV`, changed fields only, device time and op id; pull returns records and a cursor per stream. Add clash, history, membership and sharing calls. |
+| FLO-20 (device cache and Library screens; was FLO-33 too) | One file per account, the tables in section 9, `library_id` everywhere, folded search, web fallback. Nested containers one level deep, archive and trash, the non-empty delete choices. |
+| FLO-22 (photos; took the photo half of FLO-32) | The S3 layout in section 6, upload state on the picture record, `tmp/` for identification photos. |
 | FLO-23 (AI gateway) | Reads the library partition; global indexes added as questions appear. Never reads personal data unless it is the asking person's own. |
-| FLO-24 (sync API) | The push and pull flows in section 5, history entries, clashes, one version per batch, 49 per batch (not 100). |
-| FLO-32 (load after sign-in) | Several libraries per person, plus the personal stream. |
-| FLO-33 (rooms and containers) | Nested containers one level deep, archive and trash, the non-empty delete choices, the erase job and its index. |
+| FLO-24 (sync; was FLO-21 and the data half of FLO-32) | The push and pull flows in section 5, history entries, clashes, one version per batch, 49 per batch (not 100). Cursor per stream, merge repeated edits before sending, clash badge and list. Several libraries per person, plus the personal stream. The daily erase job and its index. |
 | FLO-34 (covers spike) | Unchanged; covers are book pictures with a source. |
 | FLO-7 (stitching spike) | Also test patching a master with one or two new photos. |
 | New work, not yet ticketed | Members and invitations; sharing personal items; history screen; wish list to book. |

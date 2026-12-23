@@ -32,7 +32,7 @@ people can read the same copy of a book and rate it differently, and notes can b
   "no trace" path instead, under each person's own control.
 
 ## Consequences
-- Every library request checks membership and role: one extra read per request (FLO-19).
+- Every library request checks membership and role: one extra read per request (FLO-17).
 - Two sync streams per device: each library, and the person's own data.
 - Sharing a personal item writes a read-only copy into the target library or person, kept in step on each edit.
 - Removed members keep their offline copy until the device reconnects; then it is deleted and unsent changes
