@@ -12,8 +12,6 @@ export default async function Home() {
         <p className="mt-4 text-lg">{site.tagline}</p>
         <p className="mt-4">
           {site.links.app ? <a className="text-accent" href={site.links.app}>Try the app</a> : <em>App coming soon.</em>}
-          {" · "}
-          <a className="text-accent" href={site.links.github}>Source on GitHub</a>
         </p>
       </Reveal>
 

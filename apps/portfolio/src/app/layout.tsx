@@ -22,13 +22,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/#premise">Premise</Link>
             <Link href="/#implementation">Implementation</Link>
             <Link href="/log">Build log</Link>
-            <a href={site.links.github}>GitHub</a>
           </nav>
         </header>
         <main className="flex-1">{children}</main>
         <footer className="mt-16 flex gap-4 text-sm opacity-70">
           <a href={site.links.linkedin}>LinkedIn</a>
-          <a href={site.links.github}>Source</a>
         </footer>
       </body>
     </html>
