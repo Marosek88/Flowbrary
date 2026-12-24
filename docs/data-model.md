@@ -54,7 +54,7 @@ Every record belongs to either **a library** (shared with its members) or **one 
 
   | Role | Can |
   |---|---|
-  | Owner (one or more) | Everything: invite, change roles, erase early, delete the library |
+  | Owner (one or more) | Everything: invite, change roles, erase early, rename or delete the library |
   | Editor | Add, edit, move, lend, archive, move to the trash, restore |
   | Viewer | Look only |
 
@@ -65,7 +65,11 @@ Every record belongs to either **a library** (shared with its members) or **one 
   - Another owner remains: the library carries on.
   - They are the only member: the library is deleted with the account, after a clear warning.
   - They are the last owner and others use it: they must hand it to another member, or delete it for everyone
-    with a double confirmation. Members are told, and it can be undone for 30 days.
+    with a double confirmation. If they delete it, any remaining member can take it over within 30 days and
+    becomes its owner (decided 2026-12-24).
+- **Deleting a library** (decided 2026-12-24, FLO-45): owners only, with a double confirmation. Members are told
+  and it disappears from their app. Any owner can bring it back for 30 days; then the daily erase job removes it
+  for good, photos and history included. Nobody's own notes, ratings or wish list are deleted.
 - **A removed member** keeps their downloaded copy until their device reconnects. Then the app deletes it, and
   the server refuses any changes they had not sent.
 
@@ -380,7 +384,7 @@ One table, `Library`, on-demand capacity (ADR 0015 says why one table, and why t
 
 | sk | Record |
 |---|---|
-| `META` | name, version counter |
+| `META` | name, version counter; when deleted, also when, by whom and the erase date |
 | `MEMBER#<userId>` | role |
 | `ROOM#<id>`, `CONT#<id>`, `BOOK#<id>`, `PERSON#<id>`, `PIC#<id>` | the records |
 | `SHARED#<userId>#<id>` | read-only copies of personal items shared with this library |

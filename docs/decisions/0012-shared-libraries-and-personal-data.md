@@ -16,7 +16,8 @@ people can read the same copy of a book and rate it differently, and notes can b
 - **Roles:** owner (one or more), editor, viewer. Admin can come later without changing keys.
 - **Books have an optional owner**, a person record. Empty means the library owns it.
 - **The last owner** of a library others use must hand it over or delete it for everyone, with a double
-  confirmation and 30 days to undo.
+  confirmation and 30 days to undo. If they delete it along with their account, any remaining member can take it
+  over in those 30 days (added 2026-12-24).
 - **Personal data lives in each person's own space**, private by default: notes, quotes, bookmarks, reading
   status, ratings, wish list, and photos on notes. Each item can be shared, read-only, with a library or a
   person.
