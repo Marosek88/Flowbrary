@@ -10,7 +10,8 @@
    where each one physically is (room > shelf > box), track lending, keep a wish list with notes, and save quotes
    by page. One codebase for **web, iOS and Android**.
 2. **The portfolio site** (`apps/portfolio`) - premise, architecture/implementation details, the public build log,
-   and links (live app, GitHub, LinkedIn).
+   and links (live app, LinkedIn). The source code is private: the site explains how things were built in plain
+   words, without code, links to the repo, or full decision documents.
 
 The project is shown off two ways at once: as a working product, and as a transparent record of how it was built.
 That makes the build log a deliverable, not an afterthought.
