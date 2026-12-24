@@ -47,7 +47,8 @@ Every record belongs to either **a library** (shared with its members) or **one 
 
 ### Libraries and members
 
-- Everyone gets their own library at sign-up, so someone living alone never sees any of this.
+- Everyone gets their own library at sign-up, so someone living alone never sees any of this. Someone left without
+  any library, for example after deleting their only one, gets a new, empty one (decided 2026-12-24).
 - A library has a list of **members**, and each person has a list of **their libraries**. One person can be in
   several, for example their own and their parents'.
 - **Roles:**
@@ -179,7 +180,7 @@ note, not a field.
 
 | Record | Fields |
 |---|---|
-| Personal META | `v` (this person's own version counter) |
+| Personal META | `v` (this person's own version counter), displayName (what others see when something is shared) |
 | Membership | libraryId, role (mirror of the library's member record) |
 | Note | category (free text: quote, reading note, bookmark, origin, wish reason, general...), text, page, date, target, shares |
 | Reading | target book, startedOn, endedOn, outcome (reading, finished, stopped). One per time the book is read; dates are optional and can be just a year, or a month and a year |
@@ -394,7 +395,7 @@ One table, `Library`, on-demand capacity (ADR 0015 says why one table, and why t
 
 | sk | Record |
 |---|---|
-| `META` | personal version counter |
+| `META` | personal version counter, and the person's display name (from Google or Apple, or asked for at sign-up) |
 | `LIB#<libraryId>` | membership: which libraries this person can open, and their role |
 | `NOTE#<id>`, `READ#<id>`, `RATE#<id>`, `WISH#<id>`, `PIC#<id>` | personal records |
 | `CLASH#<libraryId>#<recordId>#<field>` | values waiting for a decision (`me` in place of the library id for personal records) |
