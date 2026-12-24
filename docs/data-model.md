@@ -268,6 +268,13 @@ any of their devices.
 - If you never answer, the stored value stays.
 - Either way, both values and the decision (who, when) go into the history.
 
+**The same person on two devices** (decided 2026-12-24). If you change the same field of your own note on two
+devices before they sync, for example on a phone and a tablet that are both offline, the same rule applies:
+nothing is lost, and the app asks. The wording says "You changed this on another device", shows both versions
+with their dates, and offers **Keep the other one** or **Use this one**. It works the same in a library when
+both edits are yours. Changes to different fields merge as usual, and edits made one after the other on one
+device never clash.
+
 ### History
 
 - **One entry per changed record per batch:** who, which fields, before and after, device time, server time, and
@@ -276,6 +283,8 @@ any of their devices.
 - **Cloud only, loaded on request,** so devices do not download a growing log. Any member can view it; owners and
   editors can restore an older value, which is a normal edit.
 - It also gives each book's lending history, which the first design lost.
+- **Personal records have history too,** in the person's own space, because finding a clash needs it. Nobody else
+  can see it. It goes when the item is erased or the account is deleted.
 
 ### Batch size
 
@@ -384,7 +393,8 @@ One table, `Library`, on-demand capacity (ADR 0015 says why one table, and why t
 | `META` | personal version counter |
 | `LIB#<libraryId>` | membership: which libraries this person can open, and their role |
 | `NOTE#<id>`, `READ#<id>`, `RATE#<id>`, `WISH#<id>`, `PIC#<id>` | personal records |
-| `CLASH#<libraryId>#<recordId>#<field>` | values waiting for a decision |
+| `CLASH#<libraryId>#<recordId>#<field>` | values waiting for a decision (`me` in place of the library id for personal records) |
+| `HIST#<v, 12 digits>#<recordId>` | history of personal records, as in a library (no `v`; have `hk`) |
 | `SHARED#<fromUserId>#<id>` | read-only copies shared with this person |
 
 Both local indexes are **sparse**: an item without the attribute is not in the index. Only syncable records
@@ -410,7 +420,7 @@ have `v`, and only history entries have `hk`.
 | 7 | Members of a library | Query `LIB#id`, sk begins with `MEMBER#` |
 | 8 | History of one record | Query "history", `LIB#id`, `hk` begins with `<recordId>#` |
 | 9 | Recent activity in a library | Query `LIB#id`, sk begins with `HIST#`, newest first |
-| 10 | Has a field changed since baseV? (clash check) | Query "history", `hk` between `<recordId>#<baseV+1>` and `<recordId>#<max>` |
+| 10 | Has a field changed since baseV? (clash check) | Query "history" on `LIB#id` or `USER#me`, `hk` between `<recordId>#<baseV+1>` and `<recordId>#<max>` |
 | 11 | My clashes waiting | Query `USER#me`, sk begins with `CLASH#` |
 | 12 | One record | GetItem |
 | 13 | Items due to be erased | Global index on the erase date, added with FLO-24 |

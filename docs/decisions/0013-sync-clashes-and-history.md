@@ -19,6 +19,8 @@ offline edit could silently replace a newer one.
 - **The same field changed by two people is a clash.** The stored value stays; the incoming one is held on the
   server, in the sender's private space, until they choose "keep theirs" or "use mine". They see the other
   value, who set it and when (server time), and their own value with its device time.
+- **The same rule holds for one person on two devices** (added 2026-12-24): both versions are kept, and the app
+  asks which one to use. Personal records therefore have a history too, private to that person.
 - **History:** one entry per changed record, with who, before and after, device and server time. Kept for as
   long as the library exists, in the cloud only, loaded on request. Any member can view it; owners and editors
   can restore an older value.
