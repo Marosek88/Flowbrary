@@ -86,8 +86,8 @@ Every record belongs to either **a library** (shared with its members) or **one 
     offers to reattach the notes.
   - Erasing a book never deletes anyone's notes. Only the writer can delete a note, and deleting an account
     erases all of that person's notes, stubs included.
-- **Reading status and rating** are personal, one record per person per book, with the same stub, so they also
-  survive an erase.
+- **Readings and ratings** are personal, with the same stub, so they also survive an erase. A person can have
+  **many readings of one book** (reading it again adds one, FLO-51), and **one rating per book**.
 - **Wish list items are not books.** They live in the person's own space with a stub, until the book is got.
   Then the person picks which library it goes into, a book is created there, and the wish item closes with a
   link to it. Notes on the wish item (for example "Anna recommended it") move to the new book.
@@ -164,6 +164,7 @@ version, and `v` is only ever the sync version.
 | Is it there now | `presence` | inPlace, offShelf, lent |
 | Lending (one group) | lentTo (person id), lentSince | a borrowed book can be lent on |
 | Form | formats (list), ebookWhere | paper, ebook, audio; ebookWhere is free text such as "Kindle" |
+| When it was got | gotOn | optional; seen by every member (FLO-51) |
 | Pictures | displayPicId | the picture shown in lists |
 | Cover from a lookup | stored as a picture with its source (FLO-34) | |
 
@@ -177,13 +178,14 @@ note, not a field.
 | Personal META | `v` (this person's own version counter) |
 | Membership | libraryId, role (mirror of the library's member record) |
 | Note | category (free text: quote, reading note, bookmark, origin, wish reason, general...), text, page, date, target, shares |
-| Reading | target book, status (not started, reading, finished), finishedOn, rating 0 to 10 |
+| Reading | target book, startedOn, endedOn, outcome (reading, finished, stopped). One per time the book is read; dates are optional and can be just a year, or a month and a year |
+| Rating | target book, rating 0 to 10. One per person per book |
 | Wish | stub, priority (optional), closed: link to the book it became |
 | Picture | as in section 6, on a note |
 | Clash | see section 5 |
 | Shared copy | a read-only copy of someone else's shared item |
 
-**Target** (on notes and readings): `{libraryId, kind: book | room | container | wish, id}` plus the stub
+**Target** (on notes, readings and ratings): `{libraryId, kind: book | room | container | wish, id}` plus the stub
 (title, authors, isbn13, or the place's name). A note with no target is in the **Inbox**; there is no Inbox
 record. Notes can now belong to a room or container, which the prototype already shows as "Notes here".
 
@@ -381,7 +383,7 @@ One table, `Library`, on-demand capacity (ADR 0015 says why one table, and why t
 |---|---|
 | `META` | personal version counter |
 | `LIB#<libraryId>` | membership: which libraries this person can open, and their role |
-| `NOTE#<id>`, `READ#<id>`, `WISH#<id>`, `PIC#<id>` | personal records |
+| `NOTE#<id>`, `READ#<id>`, `RATE#<id>`, `WISH#<id>`, `PIC#<id>` | personal records |
 | `CLASH#<libraryId>#<recordId>#<field>` | values waiting for a decision |
 | `SHARED#<fromUserId>#<id>` | read-only copies shared with this person |
 
@@ -441,7 +443,8 @@ CREATE TABLE books      (id TEXT PRIMARY KEY, library_id TEXT, title TEXT, autho
                          publisher TEXT, year INTEGER, language TEXT, genre TEXT, pages INTEGER,
                          holding TEXT, owner_person_id TEXT, borrowed_from TEXT, borrowed_since TEXT,
                          container_id TEXT, row INTEGER, pos REAL, presence TEXT, lent_to TEXT,
-                         lent_since TEXT, formats TEXT, ebook_where TEXT, display_pic_id TEXT,
+                         lent_since TEXT, formats TEXT, ebook_where TEXT, got_on TEXT,
+                         display_pic_id TEXT,
                          state TEXT, archive_reason TEXT, search_text TEXT, v INTEGER);
 CREATE TABLE people     (id TEXT PRIMARY KEY, library_id TEXT, name TEXT, contact TEXT, user_id TEXT,
                          state TEXT, v INTEGER);
@@ -455,7 +458,9 @@ CREATE TABLE notes      (id TEXT PRIMARY KEY, category TEXT, text TEXT, page INT
                          target_library_id TEXT, target_kind TEXT, target_id TEXT, stub_json TEXT,
                          shares_json TEXT, search_text TEXT, state TEXT, v INTEGER);
 CREATE TABLE readings   (id TEXT PRIMARY KEY, target_library_id TEXT, target_id TEXT, stub_json TEXT,
-                         status TEXT, finished_on TEXT, rating INTEGER, v INTEGER);
+                         started_on TEXT, ended_on TEXT, outcome TEXT, v INTEGER);
+CREATE TABLE ratings    (id TEXT PRIMARY KEY, target_library_id TEXT, target_id TEXT, stub_json TEXT,
+                         rating INTEGER, v INTEGER);
 CREATE TABLE wishes     (id TEXT PRIMARY KEY, stub_json TEXT, priority INTEGER, became_book_id TEXT,
                          state TEXT, v INTEGER);
 CREATE TABLE clashes    (id TEXT PRIMARY KEY, library_id TEXT, record_id TEXT, field TEXT,
@@ -476,7 +481,9 @@ CREATE TABLE clashes    (id TEXT PRIMARY KEY, library_id TEXT, record_id TEXT, f
 | Archive and trash screens | books (state) |
 | Notes for a book, room or container | notes (target_id) |
 | Inbox | notes where target_id is empty |
-| My reading list, by status | readings (status) |
+| My reading list: reading now, finished | readings (outcome, ended_on) |
+| A book's reading history | readings (target_id) |
+| My rating of a book | ratings (target_id) |
 | My wish list | wishes (state) |
 | Pictures of a book or container | pictures (owner_id) |
 | Search books and notes | see below |
@@ -508,4 +515,5 @@ the ticket that absorbed the original one (shown in brackets).
 | FLO-24 (sync; was FLO-21 and the data half of FLO-32) | The push and pull flows in section 5, history entries, clashes, one version per batch, 49 per batch (not 100). Cursor per stream, merge repeated edits before sending, clash badge and list. Several libraries per person, plus the personal stream. The daily erase job and its index. |
 | FLO-34 (covers spike) | Unchanged; covers are book pictures with a source. |
 | FLO-7 (stitching spike) | Also test patching a master with one or two new photos. |
-| New work, not yet ticketed | Members and invitations; sharing personal items; history screen; wish list to book. |
+| FLO-45, FLO-46, FLO-51 (ticketed since) | Members and invitations; sharing a note; reading history, ratings, and wish list to book. |
+| New work, not yet ticketed | History screen. |
